@@ -78,7 +78,7 @@ export default function AdminProducts() {
                     </div>
                   </td>
                   <td className="py-3 px-4 text-sm text-muted-foreground hidden md:table-cell">{p.category}</td>
-                  <td className="py-3 px-4 text-sm font-semibold text-foreground">{formatCurrency(p.price)}</td>
+                  <td className="py-3 px-4 text-sm font-semibold text-foreground">{formatPrice(p.price, currency)}</td>
                   <td className="py-3 px-4 text-sm text-muted-foreground hidden md:table-cell">{p.stock}</td>
                   <td className="py-3 px-4">
                     <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${
