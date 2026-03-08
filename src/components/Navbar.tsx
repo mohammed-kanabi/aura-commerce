@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { ShoppingCart, Search, Menu, X, Zap } from 'lucide-react';
+import { ShoppingCart, Search, Menu, X, Leaf } from 'lucide-react';
 import { useCartStore } from '@/store';
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -11,8 +11,8 @@ export function Navbar() {
 
   const links = [
     { to: '/', label: 'Home' },
-    { to: '/products', label: 'Products' },
-    { to: '/custom-order', label: 'Custom Order' },
+    { to: '/products', label: 'Shop' },
+    { to: '/custom-order', label: 'Special Order' },
     { to: '/track-order', label: 'Track Order' },
   ];
 
@@ -21,12 +21,11 @@ export function Navbar() {
       <div className="container mx-auto flex items-center justify-between h-16 px-4">
         <Link to="/" className="flex items-center gap-2 font-bold text-xl">
           <div className="w-8 h-8 rounded-lg gradient-primary flex items-center justify-center">
-            <Zap className="w-5 h-5 text-primary-foreground" />
+            <Leaf className="w-5 h-5 text-primary-foreground" />
           </div>
-          <span className="text-foreground">TechVault</span>
+          <span className="text-foreground">FreshMarket</span>
         </Link>
 
-        {/* Desktop Links */}
         <div className="hidden md:flex items-center gap-1">
           {links.map(l => (
             <Link
@@ -57,7 +56,7 @@ export function Navbar() {
           </Link>
           <Link
             to="/admin"
-            className="hidden md:inline-flex px-4 py-2 rounded-full text-sm font-medium bg-secondary text-secondary-foreground hover:bg-accent transition-colors"
+            className="hidden md:inline-flex px-4 py-2 rounded-full text-sm font-medium bg-secondary text-secondary-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
           >
             Admin
           </Link>
@@ -67,7 +66,6 @@ export function Navbar() {
         </div>
       </div>
 
-      {/* Mobile menu */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.div

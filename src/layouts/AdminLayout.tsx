@@ -1,5 +1,6 @@
-import { Outlet, Link, useLocation } from 'react-router-dom';
-import { LayoutDashboard, Package, ShoppingBag, BarChart3, Settings, ChevronLeft, Zap, Users } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
+import { LayoutDashboard, Package, ShoppingBag, BarChart3, Settings, ChevronLeft, Leaf, Users } from 'lucide-react';
+import { Outlet } from 'react-router-dom';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 
@@ -18,7 +19,6 @@ export function AdminLayout() {
 
   return (
     <div className="min-h-screen bg-background flex">
-      {/* Sidebar */}
       <motion.aside
         animate={{ width: collapsed ? 72 : 260 }}
         className="hidden md:flex flex-col border-r border-border bg-card h-screen sticky top-0"
@@ -27,15 +27,12 @@ export function AdminLayout() {
           {!collapsed && (
             <Link to="/" className="flex items-center gap-2 font-bold text-lg">
               <div className="w-8 h-8 rounded-lg gradient-primary flex items-center justify-center">
-                <Zap className="w-5 h-5 text-primary-foreground" />
+                <Leaf className="w-5 h-5 text-primary-foreground" />
               </div>
-              <span className="text-foreground">TechVault</span>
+              <span className="text-foreground">FreshMarket</span>
             </Link>
           )}
-          <button
-            onClick={() => setCollapsed(!collapsed)}
-            className="p-2 rounded-xl hover:bg-secondary transition-colors"
-          >
+          <button onClick={() => setCollapsed(!collapsed)} className="p-2 rounded-xl hover:bg-secondary transition-colors">
             <ChevronLeft className={`w-4 h-4 text-muted-foreground transition-transform ${collapsed ? 'rotate-180' : ''}`} />
           </button>
         </div>
@@ -71,12 +68,11 @@ export function AdminLayout() {
         </div>
       </motion.aside>
 
-      {/* Mobile header */}
       <div className="flex-1 flex flex-col">
         <header className="md:hidden flex items-center justify-between p-4 border-b border-border bg-card">
           <Link to="/" className="flex items-center gap-2 font-bold">
             <div className="w-7 h-7 rounded-lg gradient-primary flex items-center justify-center">
-              <Zap className="w-4 h-4 text-primary-foreground" />
+              <Leaf className="w-4 h-4 text-primary-foreground" />
             </div>
             <span className="text-foreground">Admin</span>
           </Link>

@@ -1,38 +1,39 @@
 import { motion } from 'framer-motion';
-import { DollarSign, ShoppingBag, Users, TrendingUp, ArrowUpRight, Package } from 'lucide-react';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line, PieChart, Pie, Cell } from 'recharts';
+import { DollarSign, ShoppingBag, Users, TrendingUp, ArrowUpRight } from 'lucide-react';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 
 const stats = [
-  { title: 'Revenue', value: '$48,290', change: '+12.5%', icon: DollarSign, color: 'text-primary' },
-  { title: 'Orders', value: '384', change: '+8.2%', icon: ShoppingBag, color: 'text-success' },
-  { title: 'Customers', value: '1,429', change: '+24.1%', icon: Users, color: 'text-warning' },
-  { title: 'Avg. Order', value: '$125.75', change: '+3.8%', icon: TrendingUp, color: 'text-primary' },
+  { title: 'Revenue', value: '$12,840', change: '+15.3%', icon: DollarSign, color: 'text-primary' },
+  { title: 'Orders', value: '284', change: '+9.7%', icon: ShoppingBag, color: 'text-success' },
+  { title: 'Customers', value: '892', change: '+21.5%', icon: Users, color: 'text-warning' },
+  { title: 'Avg. Order', value: '$45.21', change: '+4.2%', icon: TrendingUp, color: 'text-primary' },
 ];
 
 const monthlyData = [
-  { month: 'Jan', revenue: 4200, orders: 42 },
-  { month: 'Feb', revenue: 5100, orders: 48 },
-  { month: 'Mar', revenue: 4800, orders: 45 },
-  { month: 'Apr', revenue: 6200, orders: 58 },
-  { month: 'May', revenue: 7100, orders: 65 },
-  { month: 'Jun', revenue: 8400, orders: 72 },
-  { month: 'Jul', revenue: 7800, orders: 68 },
+  { month: 'Jan', revenue: 1800, orders: 38 },
+  { month: 'Feb', revenue: 2100, orders: 42 },
+  { month: 'Mar', revenue: 1950, orders: 40 },
+  { month: 'Apr', revenue: 2600, orders: 52 },
+  { month: 'May', revenue: 2900, orders: 58 },
+  { month: 'Jun', revenue: 3200, orders: 64 },
+  { month: 'Jul', revenue: 3100, orders: 62 },
 ];
 
 const categoryData = [
-  { name: 'Laptops', value: 35, color: 'hsl(221, 83%, 53%)' },
-  { name: 'Phones', value: 28, color: 'hsl(250, 83%, 60%)' },
-  { name: 'Audio', value: 20, color: 'hsl(142, 76%, 36%)' },
-  { name: 'Wearables', value: 10, color: 'hsl(38, 92%, 50%)' },
-  { name: 'Other', value: 7, color: 'hsl(215, 16%, 47%)' },
+  { name: 'Fruits', value: 28, color: 'hsl(142, 60%, 38%)' },
+  { name: 'Vegetables', value: 24, color: 'hsl(80, 60%, 42%)' },
+  { name: 'Dairy & Eggs', value: 18, color: 'hsl(34, 90%, 55%)' },
+  { name: 'Meat & Fish', value: 16, color: 'hsl(0, 70%, 55%)' },
+  { name: 'Bakery', value: 8, color: 'hsl(30, 70%, 50%)' },
+  { name: 'Pantry', value: 6, color: 'hsl(150, 10%, 45%)' },
 ];
 
 const recentOrders = [
-  { id: 'ORD-384', customer: 'Alex Johnson', total: '$2,499', status: 'shipped' },
-  { id: 'ORD-383', customer: 'Sarah Miller', total: '$349', status: 'processing' },
-  { id: 'ORD-382', customer: 'Mike Chen', total: '$1,199', status: 'delivered' },
-  { id: 'ORD-381', customer: 'Emily Davis', total: '$799', status: 'pending' },
-  { id: 'ORD-380', customer: 'James Wilson', total: '$69', status: 'delivered' },
+  { id: 'ORD-284', customer: 'Sarah Johnson', total: '$42.97', status: 'shipped' },
+  { id: 'ORD-283', customer: 'Mike Chen', total: '$28.49', status: 'processing' },
+  { id: 'ORD-282', customer: 'Emily Davis', total: '$67.46', status: 'delivered' },
+  { id: 'ORD-281', customer: 'James Wilson', total: '$15.98', status: 'pending' },
+  { id: 'ORD-280', customer: 'Lisa Brown', total: '$34.97', status: 'delivered' },
 ];
 
 export default function AdminDashboard() {
@@ -40,26 +41,16 @@ export default function AdminDashboard() {
     <div className="space-y-8">
       <div>
         <h1 className="text-2xl md:text-3xl font-bold text-foreground">Dashboard</h1>
-        <p className="text-muted-foreground mt-1">Overview of your store performance.</p>
+        <p className="text-muted-foreground mt-1">Overview of your market performance.</p>
       </div>
 
-      {/* Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {stats.map((s, i) => (
-          <motion.div
-            key={s.title}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: i * 0.05 }}
-            className="bg-card rounded-2xl border border-border p-5"
-          >
+          <motion.div key={s.title} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}
+            className="bg-card rounded-2xl border border-border p-5">
             <div className="flex items-center justify-between mb-3">
-              <div className={`p-2 rounded-xl bg-secondary`}>
-                <s.icon className={`w-5 h-5 ${s.color}`} />
-              </div>
-              <span className="text-xs font-semibold text-success flex items-center gap-0.5">
-                {s.change} <ArrowUpRight className="w-3 h-3" />
-              </span>
+              <div className="p-2 rounded-xl bg-secondary"><s.icon className={`w-5 h-5 ${s.color}`} /></div>
+              <span className="text-xs font-semibold text-success flex items-center gap-0.5">{s.change} <ArrowUpRight className="w-3 h-3" /></span>
             </div>
             <p className="text-2xl font-bold text-card-foreground">{s.value}</p>
             <p className="text-sm text-muted-foreground">{s.title}</p>
@@ -67,20 +58,17 @@ export default function AdminDashboard() {
         ))}
       </div>
 
-      {/* Charts */}
       <div className="grid lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 bg-card rounded-2xl border border-border p-6">
           <h3 className="font-semibold text-card-foreground mb-4">Revenue & Orders</h3>
           <div className="h-[300px]">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={monthlyData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(214, 32%, 91%)" />
-                <XAxis dataKey="month" tick={{ fontSize: 12 }} stroke="hsl(215, 16%, 47%)" />
-                <YAxis tick={{ fontSize: 12 }} stroke="hsl(215, 16%, 47%)" />
-                <Tooltip
-                  contentStyle={{ borderRadius: '12px', border: '1px solid hsl(214, 32%, 91%)', background: 'hsl(0, 0%, 100%)' }}
-                />
-                <Bar dataKey="revenue" fill="hsl(221, 83%, 53%)" radius={[8, 8, 0, 0]} />
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(80, 20%, 88%)" />
+                <XAxis dataKey="month" tick={{ fontSize: 12 }} stroke="hsl(150, 10%, 45%)" />
+                <YAxis tick={{ fontSize: 12 }} stroke="hsl(150, 10%, 45%)" />
+                <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid hsl(80, 20%, 88%)' }} />
+                <Bar dataKey="revenue" fill="hsl(142, 60%, 38%)" radius={[8, 8, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -92,11 +80,9 @@ export default function AdminDashboard() {
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie data={categoryData} cx="50%" cy="50%" innerRadius={50} outerRadius={80} paddingAngle={4} dataKey="value">
-                  {categoryData.map((entry) => (
-                    <Cell key={entry.name} fill={entry.color} />
-                  ))}
+                  {categoryData.map(entry => <Cell key={entry.name} fill={entry.color} />)}
                 </Pie>
-                <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid hsl(214, 32%, 91%)' }} />
+                <Tooltip contentStyle={{ borderRadius: '12px' }} />
               </PieChart>
             </ResponsiveContainer>
           </div>
@@ -114,7 +100,6 @@ export default function AdminDashboard() {
         </div>
       </div>
 
-      {/* Recent Orders */}
       <div className="bg-card rounded-2xl border border-border p-6">
         <h3 className="font-semibold text-card-foreground mb-4">Recent Orders</h3>
         <div className="overflow-x-auto">
