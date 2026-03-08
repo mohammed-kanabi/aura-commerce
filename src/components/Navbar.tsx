@@ -84,12 +84,20 @@ export function Navbar() {
               </button>
             </>
           ) : (
-            <Link
-              to="/login"
-              className="hidden md:inline-flex px-4 py-2 rounded-full text-sm font-medium gradient-primary text-primary-foreground hover:opacity-90 transition-opacity"
-            >
-              Sign In
-            </Link>
+            <div className="hidden md:flex items-center gap-2">
+              <Link
+                to="/login"
+                className="px-4 py-2 rounded-full text-sm font-medium border border-border text-foreground hover:bg-secondary transition-colors"
+              >
+                Sign In
+              </Link>
+              <Link
+                to="/login?mode=signup"
+                className="px-4 py-2 rounded-full text-sm font-medium gradient-primary text-primary-foreground hover:opacity-90 transition-opacity"
+              >
+                Sign Up
+              </Link>
+            </div>
           )}
           <Link
             to="/admin"
