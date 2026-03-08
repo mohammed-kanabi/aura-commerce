@@ -31,20 +31,7 @@ export default function HomePage() {
     <div>
       {/* Hero */}
       <section className="relative overflow-hidden">
-        {/* FloatingLines background */}
-        <div className="absolute inset-0 z-0" style={{ height: '100%' }}>
-          <FloatingLines
-            enabledWaves={["top", "middle", "bottom"]}
-            lineCount={5}
-            lineDistance={5}
-            bendRadius={5}
-            bendStrength={-0.5}
-            interactive={true}
-            parallax={true}
-            linesGradient={["#2d8a4e", "#f5a623", "#1a6b35"]}
-          />
-        </div>
-        <div className="container mx-auto px-4 py-16 md:py-28 relative z-10">
+        <div className="container mx-auto px-4 py-16 md:py-28">
           <div className="max-w-3xl mx-auto text-center">
             <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
               <motion.div 
@@ -55,24 +42,25 @@ export default function HomePage() {
               >
                 <img src={logoImg} alt="Sami Market" className="w-32 h-32 md:w-40 md:h-40 object-contain drop-shadow-lg" />
               </motion.div>
-              <h1 className="text-4xl md:text-6xl lg:text-7xl font-extrabold text-primary-foreground leading-tight mb-6 drop-shadow-md">
+              <h1 className="text-4xl md:text-6xl lg:text-7xl font-extrabold text-foreground leading-tight mb-6">
                 Your Local{' '}
-                <span className="text-accent drop-shadow-sm">Fresh Market</span>
+                <span className="text-gradient">Fresh Market</span>
               </h1>
-              <p className="text-lg md:text-xl text-primary-foreground/80 mb-8 max-w-xl mx-auto drop-shadow-sm">
+              <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-xl mx-auto">
                 Farm-fresh produce, quality meats, artisan bakery, and pantry essentials — all at Sami Market.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <Link to="/products" className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-2xl bg-card text-foreground font-semibold text-lg hover:bg-card/90 transition-opacity shadow-lg">
+                <Link to="/products" className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-2xl gradient-primary text-primary-foreground font-semibold text-lg hover:opacity-90 transition-opacity">
                   Shop Now <ArrowRight className="w-5 h-5" />
                 </Link>
-                <Link to="/custom-order" className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-2xl border-2 border-primary-foreground/30 text-primary-foreground font-semibold text-lg hover:bg-primary-foreground/10 transition-colors">
+                <Link to="/custom-order" className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-2xl border-2 border-border text-foreground font-semibold text-lg hover:bg-secondary transition-colors">
                   Special Order
                 </Link>
               </div>
             </motion.div>
           </div>
         </div>
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-primary/5 blur-3xl -z-10" />
       </section>
 
       {/* Features */}
