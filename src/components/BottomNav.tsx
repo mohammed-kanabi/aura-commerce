@@ -4,9 +4,9 @@ import { useCartStore } from '@/store';
 
 const tabs = [
   { to: '/', icon: Home, label: 'Home' },
-  { to: '/products', icon: Grid3X3, label: 'Products' },
+  { to: '/products', icon: Grid3X3, label: 'Shop' },
   { to: '/cart', icon: ShoppingCart, label: 'Cart' },
-  { to: '/custom-order', icon: Pencil, label: 'Custom' },
+  { to: '/custom-order', icon: Pencil, label: 'Special' },
   { to: '/track-order', icon: MapPin, label: 'Track' },
 ];
 

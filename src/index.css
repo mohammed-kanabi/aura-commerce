@@ -8,26 +8,26 @@
   :root {
     --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
     
-    --background: 210 20% 98%;
-    --foreground: 222 47% 11%;
+    --background: 60 20% 97%;
+    --foreground: 150 30% 10%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
+    --card: 60 20% 100%;
+    --card-foreground: 150 30% 10%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
+    --popover: 60 20% 100%;
+    --popover-foreground: 150 30% 10%;
 
-    --primary: 221 83% 53%;
+    --primary: 142 60% 38%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 215 20% 95%;
-    --secondary-foreground: 222 47% 11%;
+    --secondary: 80 30% 93%;
+    --secondary-foreground: 150 30% 10%;
 
-    --muted: 215 20% 95%;
-    --muted-foreground: 215 16% 47%;
+    --muted: 80 20% 93%;
+    --muted-foreground: 150 10% 45%;
 
-    --accent: 215 20% 95%;
-    --accent-foreground: 222 47% 11%;
+    --accent: 34 90% 55%;
+    --accent-foreground: 0 0% 100%;
 
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
@@ -38,53 +38,53 @@
     --warning: 38 92% 50%;
     --warning-foreground: 0 0% 100%;
 
-    --border: 214 32% 91%;
-    --input: 214 32% 91%;
-    --ring: 221 83% 53%;
+    --border: 80 20% 88%;
+    --input: 80 20% 88%;
+    --ring: 142 60% 38%;
 
     --radius: 1.5rem;
 
-    --glass-bg: 0 0% 100% / 0.7;
-    --glass-border: 0 0% 100% / 0.3;
+    --glass-bg: 60 20% 100% / 0.75;
+    --glass-border: 60 20% 100% / 0.4;
 
-    --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 222 47% 11%;
-    --sidebar-primary: 221 83% 53%;
+    --sidebar-background: 60 20% 100%;
+    --sidebar-foreground: 150 30% 10%;
+    --sidebar-primary: 142 60% 38%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 215 20% 95%;
-    --sidebar-accent-foreground: 222 47% 11%;
-    --sidebar-border: 214 32% 91%;
-    --sidebar-ring: 221 83% 53%;
+    --sidebar-accent: 80 30% 93%;
+    --sidebar-accent-foreground: 150 30% 10%;
+    --sidebar-border: 80 20% 88%;
+    --sidebar-ring: 142 60% 38%;
   }
 
   .dark {
-    --background: 222 47% 6%;
-    --foreground: 210 40% 98%;
-    --card: 222 47% 9%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222 47% 9%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 221 83% 53%;
+    --background: 150 20% 6%;
+    --foreground: 60 20% 96%;
+    --card: 150 20% 9%;
+    --card-foreground: 60 20% 96%;
+    --popover: 150 20% 9%;
+    --popover-foreground: 60 20% 96%;
+    --primary: 142 60% 42%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 217 33% 17%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217 33% 17%;
-    --muted-foreground: 215 20% 65%;
-    --accent: 217 33% 17%;
-    --accent-foreground: 210 40% 98%;
+    --secondary: 150 15% 15%;
+    --secondary-foreground: 60 20% 96%;
+    --muted: 150 15% 15%;
+    --muted-foreground: 80 10% 60%;
+    --accent: 34 90% 55%;
+    --accent-foreground: 0 0% 100%;
     --destructive: 0 63% 31%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217 33% 17%;
-    --input: 217 33% 17%;
-    --ring: 221 83% 53%;
-    --sidebar-background: 222 47% 9%;
-    --sidebar-foreground: 210 40% 98%;
-    --sidebar-primary: 221 83% 53%;
+    --destructive-foreground: 60 20% 96%;
+    --border: 150 15% 18%;
+    --input: 150 15% 18%;
+    --ring: 142 60% 42%;
+    --sidebar-background: 150 20% 9%;
+    --sidebar-foreground: 60 20% 96%;
+    --sidebar-primary: 142 60% 42%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 217 33% 17%;
-    --sidebar-accent-foreground: 210 40% 98%;
-    --sidebar-border: 217 33% 17%;
-    --sidebar-ring: 221 83% 53%;
+    --sidebar-accent: 150 15% 15%;
+    --sidebar-accent-foreground: 60 20% 96%;
+    --sidebar-border: 150 15% 18%;
+    --sidebar-ring: 142 60% 42%;
   }
 }
 
@@ -105,9 +105,12 @@
     @apply transition-all duration-300 hover:-translate-y-1 hover:shadow-xl;
   }
   .gradient-primary {
-    @apply bg-gradient-to-r from-[hsl(221,83%,53%)] to-[hsl(250,83%,60%)];
+    @apply bg-gradient-to-r from-[hsl(142,60%,38%)] to-[hsl(80,60%,42%)];
+  }
+  .gradient-accent {
+    @apply bg-gradient-to-r from-[hsl(34,90%,55%)] to-[hsl(20,90%,55%)];
   }
   .text-gradient {
-    @apply bg-clip-text text-transparent bg-gradient-to-r from-[hsl(221,83%,53%)] to-[hsl(250,83%,60%)];
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-[hsl(142,60%,38%)] to-[hsl(80,60%,42%)];
   }
 }

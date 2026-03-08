@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Plus, Trash2, Send, Package } from 'lucide-react';
+import { Plus, Trash2, Send, ShoppingBasket } from 'lucide-react';
 import { useCustomOrderStore } from '@/store';
 import { FileUpload } from '@/components/FileUpload';
 import { toast } from 'sonner';
@@ -21,7 +21,7 @@ export default function CustomOrderPage() {
 
   const handleSubmit = () => {
     if (items.length === 0) { toast.error('Add at least one item'); return; }
-    toast.success('Custom order submitted! We\'ll contact you within 24 hours.');
+    toast.success('Special order submitted! We\'ll contact you within 24 hours.');
     clearItems();
   };
 
@@ -30,10 +30,10 @@ export default function CustomOrderPage() {
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
         <div className="text-center mb-10">
           <div className="w-16 h-16 rounded-2xl gradient-primary flex items-center justify-center mx-auto mb-4">
-            <Package className="w-8 h-8 text-primary-foreground" />
+            <ShoppingBasket className="w-8 h-8 text-primary-foreground" />
           </div>
-          <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-2">Custom Order</h1>
-          <p className="text-muted-foreground">Can't find what you need? We'll source it for you.</p>
+          <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-2">Special Order</h1>
+          <p className="text-muted-foreground">Need bulk quantities, specialty items, or hard-to-find produce? We'll source it for you.</p>
         </div>
 
         {/* Add item form */}
@@ -45,7 +45,7 @@ export default function CustomOrderPage() {
               <input
                 value={name}
                 onChange={e => setName(e.target.value)}
-                placeholder="e.g., Sony WF-1000XM5"
+                placeholder="e.g., Dragon Fruit, Truffle Oil, Wagyu Beef"
                 className="w-full px-4 py-3 rounded-2xl bg-background border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
               />
             </div>
@@ -66,7 +66,7 @@ export default function CustomOrderPage() {
               <textarea
                 value={desc}
                 onChange={e => setDesc(e.target.value)}
-                placeholder="Color, model, specs, etc."
+                placeholder="Preferred brand, size, organic/conventional, ripeness, etc."
                 rows={3}
                 className="w-full px-4 py-3 rounded-2xl bg-background border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring resize-none"
               />
