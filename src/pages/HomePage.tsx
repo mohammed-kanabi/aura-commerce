@@ -73,7 +73,6 @@ export default function HomePage() {
                 <span className="text-gradient">{site.siteName.split(' ')[0]}</span>
                 <span className="text-foreground"> {site.siteName.split(' ').slice(1).join(' ')}</span>
               </h1>
-              </h1>
             </motion.div>
 
             <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.15 }}>
