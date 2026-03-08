@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { ShoppingCart, Search, Menu, X, User, LogIn, Globe } from 'lucide-react';
+import { ShoppingCart, Search, Menu, X, User, LogIn } from 'lucide-react';
 import { useCartStore } from '@/store';
 import { useAuth } from '@/hooks/useAuth';
 import { useCurrencyStore } from '@/store/currency';
@@ -9,12 +9,12 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import logoImg from '@/assets/logo.png';
 import { useSiteSettings } from '@/store/siteSettings';
+import { FlagIcon } from '@/components/FlagIcon';
 
 const languages = [
-  { code: 'en', name: 'English', flag: '🇬🇧', dir: 'ltr' },
-  { code: 'ku', name: 'کوردی', flag: '🇹🇯', dir: 'rtl' },
-  { code: 'ckb', name: 'سۆرانی', flag: '🇮🇶', dir: 'rtl' },
-  { code: 'ar', name: 'العربية', flag: '🇸🇦', dir: 'rtl' },
+  { code: 'en', name: 'English', dir: 'ltr' },
+  { code: 'ku', name: 'کوردی', dir: 'rtl' },
+  { code: 'ar', name: 'العربية', dir: 'rtl' },
 ];
 
 export function Navbar() {
@@ -97,7 +97,7 @@ export function Navbar() {
               onClick={() => setLangOpen(!langOpen)}
               className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-secondary/60 hover:bg-secondary transition-colors text-sm"
             >
-              <span className="text-base leading-none">{currentLang.flag}</span>
+              <FlagIcon code={currentLang.code} />
               <span className="hidden sm:inline text-xs font-semibold text-foreground">{currentLang.name}</span>
             </button>
 
@@ -120,7 +120,7 @@ export function Navbar() {
                           : 'text-foreground hover:bg-secondary/80'
                       }`}
                     >
-                      <span className="text-xl leading-none">{lang.flag}</span>
+                      <FlagIcon code={lang.code} className="w-6 h-4" />
                       <span>{lang.name}</span>
                       {i18n.language === lang.code && (
                         <span className="ms-auto w-2 h-2 rounded-full bg-primary" />
@@ -223,7 +223,7 @@ export function Navbar() {
                           : 'bg-secondary/60 text-muted-foreground hover:bg-secondary'
                       }`}
                     >
-                      <span className="text-lg">{lang.flag}</span>
+                      <FlagIcon code={lang.code} />
                       <span>{lang.name}</span>
                     </button>
                   ))}
