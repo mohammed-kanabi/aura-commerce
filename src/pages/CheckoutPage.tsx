@@ -1,137 +1,194 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useCartStore } from '@/store';
 import { useCurrencyStore, formatPrice } from '@/store/currency';
-import { CheckCircle, CreditCard, MapPin, Package } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { Package, MapPin, Phone, CreditCard, Banknote, ArrowRight, CheckCircle } from 'lucide-react';
+import { useNavigate, Link } from 'react-router-dom';
+import { useAuth } from '@/hooks/useAuth';
+import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-
-const steps = ['Shipping', 'Payment', 'Review'];
 
 export default function CheckoutPage() {
   const { items, total, clearCart } = useCartStore();
   const currency = useCurrencyStore(s => s.currency);
+  const { user } = useAuth();
   const navigate = useNavigate();
-  const [step, setStep] = useState(0);
-  const [address, setAddress] = useState({ fullName: '', street: '', city: '', state: '', zipCode: '', country: 'US', phone: '' });
+  const [phone, setPhone] = useState('');
+  const [address, setAddress] = useState('');
+  const [paymentMethod, setPaymentMethod] = useState<'cash' | 'online'>('cash');
+  const [loading, setLoading] = useState(false);
+
+  // Pre-fill from profile
+  useEffect(() => {
+    if (user) {
+      setPhone(user.phone || '');
+      supabase.from('profiles').select('address, phone').eq('user_id', user.id).single().then(({ data }) => {
+        if (data) {
+          if (data.address) setAddress(data.address);
+          if (data.phone) setPhone(data.phone);
+        }
+      });
+    }
+  }, [user]);
 
   if (items.length === 0) {
     navigate('/cart');
     return null;
   }
 
-  const handlePlaceOrder = () => {
-    toast.success('Order placed successfully!');
-    clearCart();
-    navigate('/track-order');
+  if (!user) {
+    return (
+      <div className="container mx-auto px-4 py-20 text-center">
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+          <h1 className="text-2xl font-bold text-foreground mb-2">Please sign in to checkout</h1>
+          <p className="text-muted-foreground mb-6">You need an account to place orders.</p>
+          <Link to="/login" className="inline-flex items-center gap-2 px-8 py-4 rounded-2xl gradient-primary text-primary-foreground font-semibold">
+            Sign In <ArrowRight className="w-5 h-5" />
+          </Link>
+        </motion.div>
+      </div>
+    );
+  }
+
+  const handlePlaceOrder = async () => {
+    if (!phone.trim()) { toast.error('Please enter your phone number'); return; }
+    if (!address.trim()) { toast.error('Please enter your delivery address'); return; }
+
+    setLoading(true);
+    const orderItems = items.map(i => ({
+      productId: i.product.id,
+      name: i.product.name,
+      price: i.product.price,
+      quantity: i.quantity,
+      image: i.product.image,
+    }));
+
+    const { error } = await supabase.from('orders').insert({
+      user_id: user.id,
+      items: orderItems,
+      total: total(),
+      phone: phone.trim(),
+      address: address.trim(),
+      payment_method: paymentMethod,
+    });
+
+    setLoading(false);
+    if (error) {
+      toast.error('Failed to place order. Please try again.');
+    } else {
+      toast.success('Order placed successfully! 🎉');
+      clearCart();
+      navigate('/track-order');
+    }
   };
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-3xl">
+    <div className="container mx-auto px-4 py-8 max-w-2xl">
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
         <h1 className="text-3xl font-bold text-foreground mb-8">Checkout</h1>
 
-        {/* Progress */}
-        <div className="flex items-center gap-2 mb-10">
-          {steps.map((s, i) => (
-            <div key={s} className="flex items-center gap-2 flex-1">
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold shrink-0 ${
-                i <= step ? 'gradient-primary text-primary-foreground' : 'bg-secondary text-muted-foreground'
-              }`}>
-                {i < step ? <CheckCircle className="w-5 h-5" /> : i + 1}
+        {/* Order Summary */}
+        <div className="bg-card rounded-3xl border border-border p-6 mb-6">
+          <div className="flex items-center gap-2 mb-4">
+            <Package className="w-5 h-5 text-primary" />
+            <h2 className="text-lg font-semibold text-card-foreground">Order Summary</h2>
+          </div>
+          <div className="space-y-3 mb-4">
+            {items.map(item => (
+              <div key={item.product.id} className="flex items-center gap-3 p-3 rounded-xl bg-background">
+                <img src={item.product.image} alt="" className="w-12 h-12 rounded-lg object-cover" />
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium text-foreground truncate">{item.product.name}</p>
+                  <p className="text-xs text-muted-foreground">× {item.quantity}</p>
+                </div>
+                <span className="text-sm font-bold text-foreground">{formatPrice(item.product.price * item.quantity, currency)}</span>
               </div>
-              <span className={`text-sm font-medium hidden sm:block ${i <= step ? 'text-foreground' : 'text-muted-foreground'}`}>{s}</span>
-              {i < steps.length - 1 && <div className={`flex-1 h-0.5 ${i < step ? 'bg-primary' : 'bg-border'}`} />}
-            </div>
-          ))}
+            ))}
+          </div>
+          <div className="border-t border-border pt-3 flex justify-between">
+            <span className="font-semibold text-foreground">Total</span>
+            <span className="text-xl font-bold text-foreground">{formatPrice(total(), currency)}</span>
+          </div>
         </div>
 
-        {/* Step 0: Shipping */}
-        {step === 0 && (
-          <motion.div key="shipping" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="bg-card rounded-3xl border border-border p-6">
-            <div className="flex items-center gap-2 mb-6">
-              <MapPin className="w-5 h-5 text-primary" />
-              <h2 className="text-lg font-semibold text-card-foreground">Shipping Address</h2>
-            </div>
-            <div className="space-y-4">
-              <input value={address.fullName} onChange={e => setAddress({ ...address, fullName: e.target.value })} placeholder="Full Name" className="w-full px-4 py-3 rounded-2xl bg-background border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring" />
-              <input value={address.street} onChange={e => setAddress({ ...address, street: e.target.value })} placeholder="Street Address" className="w-full px-4 py-3 rounded-2xl bg-background border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring" />
-              <div className="grid grid-cols-2 gap-4">
-                <input value={address.city} onChange={e => setAddress({ ...address, city: e.target.value })} placeholder="City" className="w-full px-4 py-3 rounded-2xl bg-background border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring" />
-                <input value={address.state} onChange={e => setAddress({ ...address, state: e.target.value })} placeholder="State" className="w-full px-4 py-3 rounded-2xl bg-background border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring" />
+        {/* Phone & Address */}
+        <div className="bg-card rounded-3xl border border-border p-6 mb-6">
+          <div className="flex items-center gap-2 mb-4">
+            <MapPin className="w-5 h-5 text-primary" />
+            <h2 className="text-lg font-semibold text-card-foreground">Delivery Info</h2>
+          </div>
+          <div className="space-y-4">
+            <div>
+              <label className="text-sm font-medium text-foreground mb-1.5 block">Phone Number</label>
+              <div className="relative">
+                <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <input
+                  value={phone}
+                  onChange={e => setPhone(e.target.value)}
+                  placeholder="+964 7XX XXX XXXX"
+                  type="tel"
+                  className="w-full pl-11 pr-4 py-3 rounded-2xl bg-background border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                />
               </div>
-              <div className="grid grid-cols-2 gap-4">
-                <input value={address.zipCode} onChange={e => setAddress({ ...address, zipCode: e.target.value })} placeholder="ZIP Code" className="w-full px-4 py-3 rounded-2xl bg-background border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring" />
-                <input value={address.phone} onChange={e => setAddress({ ...address, phone: e.target.value })} placeholder="Phone" className="w-full px-4 py-3 rounded-2xl bg-background border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring" />
-              </div>
             </div>
-            <button onClick={() => setStep(1)} className="w-full mt-6 py-4 rounded-2xl gradient-primary text-primary-foreground font-semibold hover:opacity-90 transition-opacity">
-              Continue to Payment
+            <div>
+              <label className="text-sm font-medium text-foreground mb-1.5 block">Delivery Address</label>
+              <textarea
+                value={address}
+                onChange={e => setAddress(e.target.value)}
+                placeholder="Enter your full delivery address..."
+                rows={3}
+                className="w-full px-4 py-3 rounded-2xl bg-background border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring resize-none"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Payment Method */}
+        <div className="bg-card rounded-3xl border border-border p-6 mb-8">
+          <div className="flex items-center gap-2 mb-4">
+            <CreditCard className="w-5 h-5 text-primary" />
+            <h2 className="text-lg font-semibold text-card-foreground">Payment Method</h2>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <button
+              onClick={() => setPaymentMethod('cash')}
+              className={`flex flex-col items-center gap-2 p-5 rounded-2xl border-2 transition-all ${
+                paymentMethod === 'cash'
+                  ? 'border-primary bg-primary/5'
+                  : 'border-border hover:border-muted-foreground'
+              }`}
+            >
+              <Banknote className={`w-8 h-8 ${paymentMethod === 'cash' ? 'text-primary' : 'text-muted-foreground'}`} />
+              <span className={`text-sm font-semibold ${paymentMethod === 'cash' ? 'text-foreground' : 'text-muted-foreground'}`}>
+                Cash on Delivery
+              </span>
+              {paymentMethod === 'cash' && <CheckCircle className="w-4 h-4 text-primary" />}
             </button>
-          </motion.div>
-        )}
+            <button
+              onClick={() => setPaymentMethod('online')}
+              className={`flex flex-col items-center gap-2 p-5 rounded-2xl border-2 transition-all ${
+                paymentMethod === 'online'
+                  ? 'border-primary bg-primary/5'
+                  : 'border-border hover:border-muted-foreground'
+              }`}
+            >
+              <CreditCard className={`w-8 h-8 ${paymentMethod === 'online' ? 'text-primary' : 'text-muted-foreground'}`} />
+              <span className={`text-sm font-semibold ${paymentMethod === 'online' ? 'text-foreground' : 'text-muted-foreground'}`}>
+                Online Payment
+              </span>
+              {paymentMethod === 'online' && <CheckCircle className="w-4 h-4 text-primary" />}
+            </button>
+          </div>
+        </div>
 
-        {/* Step 1: Payment */}
-        {step === 1 && (
-          <motion.div key="payment" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="bg-card rounded-3xl border border-border p-6">
-            <div className="flex items-center gap-2 mb-6">
-              <CreditCard className="w-5 h-5 text-primary" />
-              <h2 className="text-lg font-semibold text-card-foreground">Payment Method</h2>
-            </div>
-            <div className="space-y-4">
-              <input placeholder="Card Number" className="w-full px-4 py-3 rounded-2xl bg-background border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring" />
-              <div className="grid grid-cols-2 gap-4">
-                <input placeholder="MM/YY" className="w-full px-4 py-3 rounded-2xl bg-background border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring" />
-                <input placeholder="CVV" className="w-full px-4 py-3 rounded-2xl bg-background border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring" />
-              </div>
-              <input placeholder="Cardholder Name" className="w-full px-4 py-3 rounded-2xl bg-background border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring" />
-            </div>
-            <div className="flex gap-3 mt-6">
-              <button onClick={() => setStep(0)} className="flex-1 py-4 rounded-2xl border-2 border-border text-foreground font-semibold hover:bg-secondary transition-colors">
-                Back
-              </button>
-              <button onClick={() => setStep(2)} className="flex-1 py-4 rounded-2xl gradient-primary text-primary-foreground font-semibold hover:opacity-90 transition-opacity">
-                Review Order
-              </button>
-            </div>
-          </motion.div>
-        )}
-
-        {/* Step 2: Review */}
-        {step === 2 && (
-          <motion.div key="review" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="bg-card rounded-3xl border border-border p-6">
-            <div className="flex items-center gap-2 mb-6">
-              <Package className="w-5 h-5 text-primary" />
-              <h2 className="text-lg font-semibold text-card-foreground">Order Review</h2>
-            </div>
-            <div className="space-y-3 mb-6">
-              {items.map(item => (
-                <div key={item.product.id} className="flex items-center gap-3 p-3 rounded-xl bg-background">
-                  <img src={item.product.image} alt="" className="w-12 h-12 rounded-lg object-cover" />
-                  <div className="flex-1">
-                    <p className="text-sm font-medium text-foreground">{item.product.name}</p>
-                    <p className="text-xs text-muted-foreground">Qty: {item.quantity}</p>
-                  </div>
-                  <span className="text-sm font-bold text-foreground">{formatPrice(item.product.price * item.quantity, currency)}</span>
-                </div>
-              ))}
-            </div>
-            <div className="border-t border-border pt-4 mb-6">
-              <div className="flex justify-between text-lg font-bold">
-                <span className="text-foreground">Total</span>
-                <span className="text-foreground">{formatPrice(total(), currency)}</span>
-              </div>
-            </div>
-            <div className="flex gap-3">
-              <button onClick={() => setStep(1)} className="flex-1 py-4 rounded-2xl border-2 border-border text-foreground font-semibold hover:bg-secondary transition-colors">
-                Back
-              </button>
-              <button onClick={handlePlaceOrder} className="flex-1 py-4 rounded-2xl gradient-primary text-primary-foreground font-semibold hover:opacity-90 transition-opacity">
-                Place Order
-              </button>
-            </div>
-          </motion.div>
-        )}
+        <button
+          onClick={handlePlaceOrder}
+          disabled={loading}
+          className="w-full flex items-center justify-center gap-2 py-4 rounded-2xl gradient-primary text-primary-foreground font-semibold text-lg hover:opacity-90 transition-opacity disabled:opacity-50"
+        >
+          {loading ? 'Placing Order...' : 'Place Order'} <ArrowRight className="w-5 h-5" />
+        </button>
       </motion.div>
     </div>
   );
