@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { LayoutDashboard, Package, ShoppingBag, BarChart3, Settings, ChevronLeft, Leaf, Users } from 'lucide-react';
+import { LayoutDashboard, Package, ShoppingBag, BarChart3, Settings, ChevronLeft, Leaf, Users, Tag, MessageSquare } from 'lucide-react';
 import { Outlet } from 'react-router-dom';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
@@ -8,8 +8,10 @@ const navItems = [
   { to: '/admin', icon: LayoutDashboard, label: 'Dashboard', end: true },
   { to: '/admin/products', icon: Package, label: 'Products' },
   { to: '/admin/orders', icon: ShoppingBag, label: 'Orders' },
-  { to: '/admin/analytics', icon: BarChart3, label: 'Analytics' },
   { to: '/admin/customers', icon: Users, label: 'Customers' },
+  { to: '/admin/categories', icon: Tag, label: 'Categories' },
+  { to: '/admin/analytics', icon: BarChart3, label: 'Analytics' },
+  { to: '/admin/custom-requests', icon: MessageSquare, label: 'Requests' },
   { to: '/admin/settings', icon: Settings, label: 'Settings' },
 ];
 
@@ -29,7 +31,7 @@ export function AdminLayout() {
               <div className="w-8 h-8 rounded-lg gradient-primary flex items-center justify-center">
                 <Leaf className="w-5 h-5 text-primary-foreground" />
               </div>
-              <span className="text-foreground">FreshMarket</span>
+              <span className="text-foreground">Sami Market</span>
             </Link>
           )}
           <button onClick={() => setCollapsed(!collapsed)} className="p-2 rounded-xl hover:bg-secondary transition-colors">
@@ -37,19 +39,16 @@ export function AdminLayout() {
           </button>
         </div>
 
-        <nav className="flex-1 p-3 flex flex-col gap-1">
+        <nav className="flex-1 p-3 flex flex-col gap-1 overflow-y-auto">
           {navItems.map(item => {
             const active = item.end ? location.pathname === item.to : location.pathname.startsWith(item.to) && item.to !== '/admin';
             const isExactAdmin = item.to === '/admin' && location.pathname === '/admin';
             const isActive = active || isExactAdmin;
             return (
-              <Link
-                key={item.to}
-                to={item.to}
+              <Link key={item.to} to={item.to}
                 className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${
                   isActive ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
-                }`}
-              >
+                }`}>
                 <item.icon className="w-5 h-5 shrink-0" />
                 {!collapsed && <span>{item.label}</span>}
               </Link>
@@ -58,10 +57,7 @@ export function AdminLayout() {
         </nav>
 
         <div className="p-3 border-t border-border">
-          <Link
-            to="/"
-            className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
-          >
+          <Link to="/" className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors">
             <ChevronLeft className="w-5 h-5" />
             {!collapsed && <span>Back to Store</span>}
           </Link>
@@ -76,28 +72,20 @@ export function AdminLayout() {
             </div>
             <span className="text-foreground">Admin</span>
           </Link>
-          <div className="flex gap-2 overflow-x-auto">
-            {navItems.slice(0, 4).map(item => {
+          <div className="flex gap-1.5 overflow-x-auto">
+            {navItems.slice(0, 5).map(item => {
               const active = item.end ? location.pathname === item.to : location.pathname.startsWith(item.to) && item.to !== '/admin';
               const isExactAdmin = item.to === '/admin' && location.pathname === '/admin';
               return (
-                <Link
-                  key={item.to}
-                  to={item.to}
-                  className={`p-2 rounded-xl transition-colors ${
-                    (active || isExactAdmin) ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-secondary'
-                  }`}
-                >
+                <Link key={item.to} to={item.to}
+                  className={`p-2 rounded-xl transition-colors ${(active || isExactAdmin) ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-secondary'}`}>
                   <item.icon className="w-5 h-5" />
                 </Link>
               );
             })}
           </div>
         </header>
-
-        <main className="flex-1 p-4 md:p-8 overflow-auto">
-          <Outlet />
-        </main>
+        <main className="flex-1 p-4 md:p-8 overflow-auto"><Outlet /></main>
       </div>
     </div>
   );

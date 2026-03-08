@@ -1,11 +1,13 @@
 import { Link, useLocation } from 'react-router-dom';
-import { ShoppingCart, Search, Menu, X, Leaf } from 'lucide-react';
+import { ShoppingCart, Search, Menu, X, Leaf, User, LogOut } from 'lucide-react';
 import { useCartStore } from '@/store';
+import { useAuth } from '@/hooks/useAuth';
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export function Navbar() {
   const itemCount = useCartStore(s => s.itemCount());
+  const { user, signOut } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
 
@@ -20,10 +22,10 @@ export function Navbar() {
     <nav className="fixed top-0 left-0 right-0 z-50 glass">
       <div className="container mx-auto flex items-center justify-between h-16 px-4">
         <Link to="/" className="flex items-center gap-2 font-bold text-xl">
-          <div className="w-8 h-8 rounded-lg gradient-primary flex items-center justify-center">
+          <div className="w-9 h-9 rounded-xl gradient-primary flex items-center justify-center">
             <Leaf className="w-5 h-5 text-primary-foreground" />
           </div>
-          <span className="text-foreground">FreshMarket</span>
+          <span className="text-foreground">Sami Market</span>
         </Link>
 
         <div className="hidden md:flex items-center gap-1">
@@ -42,7 +44,7 @@ export function Navbar() {
           ))}
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           <Link to="/products" className="p-2 rounded-full hover:bg-secondary transition-colors">
             <Search className="w-5 h-5 text-muted-foreground" />
           </Link>
@@ -54,9 +56,26 @@ export function Navbar() {
               </span>
             )}
           </Link>
+          {user ? (
+            <>
+              <Link to="/profile" className="p-2 rounded-full hover:bg-secondary transition-colors">
+                <User className="w-5 h-5 text-muted-foreground" />
+              </Link>
+              <button onClick={signOut} className="hidden md:flex p-2 rounded-full hover:bg-secondary transition-colors" title="Sign out">
+                <LogOut className="w-5 h-5 text-muted-foreground" />
+              </button>
+            </>
+          ) : (
+            <Link
+              to="/login"
+              className="hidden md:inline-flex px-4 py-2 rounded-full text-sm font-medium gradient-primary text-primary-foreground hover:opacity-90 transition-opacity"
+            >
+              Sign In
+            </Link>
+          )}
           <Link
             to="/admin"
-            className="hidden md:inline-flex px-4 py-2 rounded-full text-sm font-medium bg-secondary text-secondary-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
+            className="hidden md:inline-flex px-3 py-1.5 rounded-full text-xs font-medium bg-secondary text-secondary-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
           >
             Admin
           </Link>
@@ -76,26 +95,20 @@ export function Navbar() {
           >
             <div className="p-4 flex flex-col gap-2">
               {links.map(l => (
-                <Link
-                  key={l.to}
-                  to={l.to}
-                  onClick={() => setMobileOpen(false)}
+                <Link key={l.to} to={l.to} onClick={() => setMobileOpen(false)}
                   className={`px-4 py-3 rounded-xl text-sm font-medium transition-colors ${
-                    location.pathname === l.to
-                      ? 'bg-primary text-primary-foreground'
-                      : 'text-muted-foreground hover:bg-secondary'
-                  }`}
-                >
-                  {l.label}
-                </Link>
+                    location.pathname === l.to ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-secondary'
+                  }`}>{l.label}</Link>
               ))}
-              <Link
-                to="/admin"
-                onClick={() => setMobileOpen(false)}
-                className="px-4 py-3 rounded-xl text-sm font-medium bg-secondary text-secondary-foreground"
-              >
-                Admin Dashboard
-              </Link>
+              {user ? (
+                <>
+                  <Link to="/profile" onClick={() => setMobileOpen(false)} className="px-4 py-3 rounded-xl text-sm font-medium text-muted-foreground hover:bg-secondary">My Profile</Link>
+                  <button onClick={() => { signOut(); setMobileOpen(false); }} className="px-4 py-3 rounded-xl text-sm font-medium text-destructive hover:bg-destructive/10 text-left">Sign Out</button>
+                </>
+              ) : (
+                <Link to="/login" onClick={() => setMobileOpen(false)} className="px-4 py-3 rounded-xl text-sm font-medium gradient-primary text-primary-foreground text-center">Sign In</Link>
+              )}
+              <Link to="/admin" onClick={() => setMobileOpen(false)} className="px-4 py-3 rounded-xl text-sm font-medium bg-secondary text-secondary-foreground">Admin</Link>
             </div>
           </motion.div>
         )}

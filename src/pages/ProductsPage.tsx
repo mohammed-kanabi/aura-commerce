@@ -8,7 +8,7 @@ import { ProductCard } from '@/components/ProductCard';
 export default function ProductsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [search, setSearch] = useState('');
-  const [showFilters, setShowFilters] = useState(false);
+  const [showFilters, setShowFilters] = useState(true);
   const selectedCategory = searchParams.get('category');
 
   const filtered = useMemo(() => {
@@ -23,11 +23,10 @@ export default function ProductsPage() {
     <div className="container mx-auto px-4 py-8">
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
         <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-2">All Products</h1>
-        <p className="text-muted-foreground mb-8">{filtered.length} products available</p>
+        <p className="text-muted-foreground mb-8">{filtered.length} products available at Sami Market</p>
       </motion.div>
 
-      {/* Search & Filter */}
-      <div className="flex gap-3 mb-8">
+      <div className="flex gap-3 mb-6">
         <div className="flex-1 relative">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
           <input
@@ -46,31 +45,24 @@ export default function ProductsPage() {
         </button>
       </div>
 
-      {/* Category filters */}
       {showFilters && (
-        <motion.div
-          initial={{ height: 0, opacity: 0 }}
-          animate={{ height: 'auto', opacity: 1 }}
-          className="mb-8 overflow-hidden"
-        >
+        <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} className="mb-6 overflow-hidden">
           <div className="flex flex-wrap gap-2">
             <button
               onClick={() => setSearchParams({})}
               className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
                 !selectedCategory ? 'bg-primary text-primary-foreground' : 'bg-card border border-border text-foreground hover:bg-secondary'
               }`}
-            >
-              All
-            </button>
+            >All</button>
             {categories.map(cat => (
               <button
                 key={cat.id}
                 onClick={() => setSearchParams({ category: cat.name })}
-                className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+                className={`px-4 py-2 rounded-full text-sm font-medium transition-colors flex items-center gap-1.5 ${
                   selectedCategory === cat.name ? 'bg-primary text-primary-foreground' : 'bg-card border border-border text-foreground hover:bg-secondary'
                 }`}
               >
-                {cat.name}
+                <span>{cat.icon}</span> {cat.name}
               </button>
             ))}
           </div>
@@ -87,7 +79,6 @@ export default function ProductsPage() {
         </div>
       )}
 
-      {/* Grid */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
         {filtered.map((p, i) => (
           <ProductCard key={p.id} product={p} index={i} />
