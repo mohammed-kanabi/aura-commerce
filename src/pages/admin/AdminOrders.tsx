@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Search, Eye, ChevronDown } from 'lucide-react';
 import { sampleOrders } from '@/data/mock';
 import { formatPrice, useCurrencyStore } from '@/store/currency';
+import { toast } from 'sonner';
 
 const statusOptions = ['pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled'];
 
@@ -12,8 +13,14 @@ export default function AdminOrders() {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const currency = useCurrencyStore(s => s.currency);
 
+  const filtered = orders.filter(o =>
+    o.id.toLowerCase().includes(search.toLowerCase()) ||
+    o.address.fullName.toLowerCase().includes(search.toLowerCase())
+  );
+
   const updateStatus = (orderId: string, status: string) => {
     setOrders(orders.map(o => o.id === orderId ? { ...o, status: status as any, updatedAt: new Date().toISOString() } : o));
+    toast.success(`Order ${orderId} status updated to ${status}`);
   };
 
   return (
@@ -28,13 +35,13 @@ export default function AdminOrders() {
         <input
           value={search}
           onChange={e => setSearch(e.target.value)}
-          placeholder="Search orders..."
+          placeholder="Search by order ID or customer name..."
           className="w-full pl-12 pr-4 py-3 rounded-2xl bg-card border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
         />
       </div>
 
       <div className="space-y-4">
-        {orders.map((order, i) => (
+        {filtered.map((order, i) => (
           <motion.div
             key={order.id}
             initial={{ opacity: 0, y: 20 }}
@@ -104,6 +111,9 @@ export default function AdminOrders() {
             )}
           </motion.div>
         ))}
+        {filtered.length === 0 && (
+          <div className="text-center py-12 text-muted-foreground">No orders found</div>
+        )}
       </div>
     </div>
   );
