@@ -21,7 +21,14 @@ export default function AdminCategories() {
   const [editingCat, setEditingCat] = useState<Category | null>(null);
   const [form, setForm] = useState({ name: '', icon: '📦' });
 
-  const openAdd = () => { setEditingCat(null); setForm({ name: '', icon: '📦' }); setShowModal(true); };
+  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+
+  const onEmojiClick = (emojiData: EmojiClickData) => {
+    setForm(prev => ({ ...prev, icon: emojiData.emoji }));
+    setShowEmojiPicker(false);
+  };
+
+  const openAdd = () => { setEditingCat(null); setForm({ name: '', icon: '📦' }); setShowModal(true); setShowEmojiPicker(false); };
   const openEdit = (cat: Category) => { setEditingCat(cat); setForm({ name: cat.name, icon: cat.icon }); setShowModal(true); };
 
   const handleSave = () => {
