@@ -57,7 +57,7 @@ export default function LoginPage() {
           <img src={logoImg} alt="Sami Market" className="w-20 h-20 mx-auto mb-4 object-contain" />
           <h1 className="text-3xl font-bold text-foreground">Sami Market</h1>
           <p className="text-muted-foreground mt-1">Fresh groceries, delivered to you</p>
-        </div>
+        </Link>
 
         {/* Mode Toggle */}
         <div className="flex bg-secondary rounded-2xl p-1 mb-6">
