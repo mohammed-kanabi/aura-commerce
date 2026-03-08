@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { useCartStore } from '@/store';
-import { formatCurrency } from '@/lib/format';
+import { useCurrencyStore, formatPrice } from '@/store/currency';
 import { CheckCircle, CreditCard, MapPin, Package } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -10,6 +10,7 @@ const steps = ['Shipping', 'Payment', 'Review'];
 
 export default function CheckoutPage() {
   const { items, total, clearCart } = useCartStore();
+  const currency = useCurrencyStore(s => s.currency);
   const navigate = useNavigate();
   const [step, setStep] = useState(0);
   const [address, setAddress] = useState({ fullName: '', street: '', city: '', state: '', zipCode: '', country: 'US', phone: '' });
@@ -111,14 +112,14 @@ export default function CheckoutPage() {
                     <p className="text-sm font-medium text-foreground">{item.product.name}</p>
                     <p className="text-xs text-muted-foreground">Qty: {item.quantity}</p>
                   </div>
-                  <span className="text-sm font-bold text-foreground">{formatCurrency(item.product.price * item.quantity)}</span>
+                  <span className="text-sm font-bold text-foreground">{formatPrice(item.product.price * item.quantity, currency)}</span>
                 </div>
               ))}
             </div>
             <div className="border-t border-border pt-4 mb-6">
               <div className="flex justify-between text-lg font-bold">
                 <span className="text-foreground">Total</span>
-                <span className="text-foreground">{formatCurrency(total())}</span>
+                <span className="text-foreground">{formatPrice(total(), currency)}</span>
               </div>
             </div>
             <div className="flex gap-3">

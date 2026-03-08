@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Search, Eye, ChevronDown } from 'lucide-react';
 import { sampleOrders } from '@/data/mock';
-import { formatCurrency } from '@/lib/format';
+import { formatPrice, useCurrencyStore } from '@/store/currency';
 
 const statusOptions = ['pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled'];
 
@@ -10,6 +10,7 @@ export default function AdminOrders() {
   const [orders, setOrders] = useState(sampleOrders);
   const [search, setSearch] = useState('');
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const currency = useCurrencyStore(s => s.currency);
 
   const updateStatus = (orderId: string, status: string) => {
     setOrders(orders.map(o => o.id === orderId ? { ...o, status: status as any, updatedAt: new Date().toISOString() } : o));
@@ -52,7 +53,7 @@ export default function AdminOrders() {
                 </div>
               </div>
               <div className="flex items-center gap-3">
-                <span className="text-sm font-bold text-foreground">{formatCurrency(order.total)}</span>
+                <span className="text-sm font-bold text-foreground">{formatPrice(order.total, currency)}</span>
                 <select
                   value={order.status}
                   onChange={e => { e.stopPropagation(); updateStatus(order.id, e.target.value); }}
@@ -86,7 +87,7 @@ export default function AdminOrders() {
                         <img src={item.product.image} alt="" className="w-10 h-10 rounded-lg object-cover" />
                         <div className="flex-1">
                           <p className="text-sm font-medium text-foreground">{item.product.name}</p>
-                          <p className="text-xs text-muted-foreground">Qty: {item.quantity} × {formatCurrency(item.product.price)}</p>
+                          <p className="text-xs text-muted-foreground">Qty: {item.quantity} × {formatPrice(item.product.price, currency)}</p>
                         </div>
                       </div>
                     ))}

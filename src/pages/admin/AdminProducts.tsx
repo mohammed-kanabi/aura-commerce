@@ -3,13 +3,14 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Plus, Search, Edit, Trash2, X } from 'lucide-react';
 import { products as mockProducts } from '@/data/mock';
 import { Product } from '@/types';
-import { formatCurrency } from '@/lib/format';
+import { formatPrice, useCurrencyStore } from '@/store/currency';
 import { FileUpload } from '@/components/FileUpload';
 import { toast } from 'sonner';
 
 export default function AdminProducts() {
   const [productList, setProductList] = useState<Product[]>(mockProducts);
   const [search, setSearch] = useState('');
+  const currency = useCurrencyStore(s => s.currency);
   const [showModal, setShowModal] = useState(false);
   const [form, setForm] = useState({ name: '', price: '', category: 'Fruits', description: '', stock: '' });
 
@@ -77,7 +78,7 @@ export default function AdminProducts() {
                     </div>
                   </td>
                   <td className="py-3 px-4 text-sm text-muted-foreground hidden md:table-cell">{p.category}</td>
-                  <td className="py-3 px-4 text-sm font-semibold text-foreground">{formatCurrency(p.price)}</td>
+                  <td className="py-3 px-4 text-sm font-semibold text-foreground">{formatPrice(p.price, currency)}</td>
                   <td className="py-3 px-4 text-sm text-muted-foreground hidden md:table-cell">{p.stock}</td>
                   <td className="py-3 px-4">
                     <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${
