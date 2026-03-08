@@ -34,9 +34,14 @@ export default function HomePage() {
         <div className="container mx-auto px-4 py-16 md:py-28">
           <div className="max-w-3xl mx-auto text-center">
             <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
-              <div className="flex justify-center mb-6">
-                <img src={logoImg} alt="Sami Market" className="w-24 h-24 object-contain" />
-              </div>
+              <motion.div 
+                className="flex justify-center mb-8"
+                initial={{ scale: 0.8, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ duration: 0.5, type: 'spring' }}
+              >
+                <img src={logoImg} alt="Sami Market" className="w-32 h-32 md:w-40 md:h-40 object-contain drop-shadow-lg" />
+              </motion.div>
               <h1 className="text-4xl md:text-6xl lg:text-7xl font-extrabold text-foreground leading-tight mb-6">
                 Your Local{' '}
                 <span className="text-gradient">Fresh Market</span>
