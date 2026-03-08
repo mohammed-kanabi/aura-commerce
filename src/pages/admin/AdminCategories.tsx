@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Plus, Edit, Trash2, X, Save, Tag } from 'lucide-react';
+import { Plus, Edit, Trash2, X, Save, Tag, SmilePlus } from 'lucide-react';
+import EmojiPicker, { EmojiClickData } from 'emoji-picker-react';
 import { categories as initialCategories } from '@/data/mock';
 import { Category } from '@/types';
 import { toast } from 'sonner';
