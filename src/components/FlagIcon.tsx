@@ -27,10 +27,10 @@ const flags: Record<string, JSX.Element> = {
   ),
   ar: (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 30" className="w-full h-full">
-      <rect width="60" height="10" fill="#006C35"/>
+      <rect width="60" height="10" fill="#CE1126"/>
       <rect y="10" width="60" height="10" fill="#fff"/>
       <rect y="20" width="60" height="10" fill="#000"/>
-      <text x="30" y="17" textAnchor="middle" fill="#006C35" fontSize="6" fontFamily="serif">الله أكبر</text>
+      <text x="30" y="17.5" textAnchor="middle" fill="#007A3D" fontSize="5" fontWeight="bold" fontFamily="serif">الله أكبر</text>
     </svg>
   ),
 };
