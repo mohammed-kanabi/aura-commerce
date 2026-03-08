@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { LifeBuoy, Send, Clock, CheckCircle2 } from 'lucide-react';
+import { LifeBuoy, Send, Clock, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 
@@ -14,6 +14,15 @@ interface Ticket {
   admin_reply: string | null;
   created_at: string;
 }
+
+const container = {
+  hidden: { opacity: 0 },
+  show: { opacity: 1, transition: { staggerChildren: 0.06 } },
+};
+const item = {
+  hidden: { opacity: 0, y: 20 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.4 } },
+};
 
 export default function AdminTickets() {
   const [tickets, setTickets] = useState<Ticket[]>([]);
@@ -44,84 +53,107 @@ export default function AdminTickets() {
     toast.success('Reply sent');
   };
 
-  const statusBadge = (status: string) => {
-    const colors: Record<string, string> = {
-      open: 'bg-warning/10 text-warning',
-      'in-progress': 'bg-accent/10 text-accent',
-      resolved: 'bg-primary/10 text-primary',
-    };
-    return (
-      <span className={`inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full ${colors[status] || 'bg-secondary text-muted-foreground'}`}>
-        {status === 'resolved' ? <CheckCircle2 className="w-3 h-3" /> : <Clock className="w-3 h-3" />}
-        {status}
-      </span>
-    );
-  };
+  const openCount = tickets.filter(t => t.status === 'open').length;
+  const resolvedCount = tickets.filter(t => t.status === 'resolved').length;
 
   return (
-    <div>
-      <div className="flex items-center justify-between mb-6">
+    <motion.div variants={container} initial="hidden" animate="show" className="space-y-6">
+      <motion.div variants={item} className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Support Tickets</h1>
-          <p className="text-sm text-muted-foreground">{tickets.length} tickets</p>
+          <h1 className="text-2xl md:text-3xl font-bold text-foreground">Support Tickets</h1>
+          <p className="text-sm text-muted-foreground mt-0.5">{tickets.length} tickets</p>
         </div>
-      </div>
+      </motion.div>
+
+      {/* Stats */}
+      <motion.div variants={item} className="grid grid-cols-3 gap-4">
+        <div className="bg-card rounded-2xl border border-border/60 p-5 text-center">
+          <p className="text-2xl font-extrabold text-foreground">{tickets.length}</p>
+          <p className="text-xs text-muted-foreground mt-0.5">Total</p>
+        </div>
+        <div className="bg-card rounded-2xl border border-border/60 p-5 text-center">
+          <p className="text-2xl font-extrabold text-warning">{openCount}</p>
+          <p className="text-xs text-muted-foreground mt-0.5">Open</p>
+        </div>
+        <div className="bg-card rounded-2xl border border-border/60 p-5 text-center">
+          <p className="text-2xl font-extrabold text-success">{resolvedCount}</p>
+          <p className="text-xs text-muted-foreground mt-0.5">Resolved</p>
+        </div>
+      </motion.div>
 
       {loading ? (
-        <div className="text-center py-12 text-muted-foreground">Loading...</div>
+        <div className="text-center py-16 text-muted-foreground">
+          <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+          Loading tickets...
+        </div>
       ) : tickets.length === 0 ? (
-        <div className="text-center py-12">
-          <LifeBuoy className="w-12 h-12 mx-auto mb-3 text-muted-foreground opacity-40" />
+        <div className="text-center py-16">
+          <LifeBuoy className="w-12 h-12 mx-auto mb-3 text-muted-foreground opacity-30" />
           <p className="text-muted-foreground">No tickets yet</p>
         </div>
       ) : (
         <div className="space-y-3">
           {tickets.map((t, i) => (
-            <motion.div key={t.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.03 }}
-              className="bg-card rounded-2xl border border-border p-5">
-              <div className="flex items-start justify-between mb-2">
-                <div>
-                  <h3 className="font-semibold text-foreground">{t.subject}</h3>
-                  <p className="text-xs text-muted-foreground">{t.name || 'Anonymous'} • {t.phone} • {new Date(t.created_at).toLocaleDateString()}</p>
+            <motion.div key={t.id} variants={item}
+              className="bg-card rounded-2xl border border-border/60 p-5 hover:shadow-md transition-shadow">
+              <div className="flex items-start justify-between mb-3">
+                <div className="flex items-start gap-3">
+                  <div className={`p-2 rounded-xl mt-0.5 ${
+                    t.status === 'resolved' ? 'bg-success/10' :
+                    t.status === 'in-progress' ? 'bg-primary/10' :
+                    'bg-warning/10'
+                  }`}>
+                    {t.status === 'resolved'
+                      ? <CheckCircle2 className="w-4 h-4 text-success" />
+                      : t.status === 'in-progress'
+                        ? <Loader2 className="w-4 h-4 text-primary" />
+                        : <AlertCircle className="w-4 h-4 text-warning" />
+                    }
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-foreground text-sm">{t.subject}</h3>
+                    <p className="text-[11px] text-muted-foreground mt-0.5">{t.name || 'Anonymous'} • {t.phone} • {new Date(t.created_at).toLocaleDateString()}</p>
+                  </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  {statusBadge(t.status)}
-                  <select value={t.status} onChange={e => updateStatus(t.id, e.target.value)}
-                    className="text-xs px-2 py-1 rounded-lg bg-secondary border-none text-foreground">
-                    <option value="open">Open</option>
-                    <option value="in-progress">In Progress</option>
-                    <option value="resolved">Resolved</option>
-                  </select>
-                </div>
+                <select value={t.status} onChange={e => updateStatus(t.id, e.target.value)}
+                  className={`text-[11px] font-bold uppercase tracking-wide px-2.5 py-1.5 rounded-lg border-0 cursor-pointer focus:outline-none ${
+                    t.status === 'resolved' ? 'bg-success/10 text-success' :
+                    t.status === 'in-progress' ? 'bg-primary/10 text-primary' :
+                    'bg-warning/10 text-warning'
+                  }`}>
+                  <option value="open">Open</option>
+                  <option value="in-progress">In Progress</option>
+                  <option value="resolved">Resolved</option>
+                </select>
               </div>
-              <p className="text-sm text-muted-foreground mb-3">{t.message}</p>
+              <p className="text-sm text-muted-foreground leading-relaxed mb-3 pl-11">{t.message}</p>
 
               {t.admin_reply && (
-                <div className="p-3 rounded-xl bg-primary/5 border border-primary/20 mb-3">
-                  <p className="text-xs font-semibold text-primary mb-1">Your Reply:</p>
+                <div className="ml-11 p-3 rounded-xl bg-primary/5 border border-primary/15 mb-3">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-primary mb-1">Admin Reply</p>
                   <p className="text-sm text-foreground">{t.admin_reply}</p>
                 </div>
               )}
 
               {replyTo === t.id ? (
-                <div className="flex gap-2">
+                <div className="ml-11 flex gap-2">
                   <input value={replyText} onChange={e => setReplyText(e.target.value)} placeholder="Type your reply..."
-                    className="flex-1 px-3 py-2 rounded-xl bg-background border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring" />
+                    className="flex-1 px-4 py-2.5 rounded-xl bg-background border border-border/60 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring" />
                   <button onClick={() => sendReply(t.id)}
-                    className="px-4 py-2 rounded-xl gradient-primary text-primary-foreground text-sm font-medium">
+                    className="px-4 py-2.5 rounded-xl gradient-primary text-primary-foreground text-sm font-semibold shadow-sm">
                     <Send className="w-4 h-4" />
                   </button>
                   <button onClick={() => { setReplyTo(null); setReplyText(''); }}
-                    className="px-3 py-2 rounded-xl bg-secondary text-sm text-muted-foreground">Cancel</button>
+                    className="px-3 py-2.5 rounded-xl bg-secondary text-sm text-muted-foreground font-medium">Cancel</button>
                 </div>
               ) : (
                 <button onClick={() => setReplyTo(t.id)}
-                  className="text-xs font-medium text-primary hover:underline">Reply to ticket</button>
+                  className="ml-11 text-xs font-semibold text-primary hover:underline">Reply to ticket</button>
               )}
             </motion.div>
           ))}
         </div>
       )}
-    </div>
+    </motion.div>
   );
 }
