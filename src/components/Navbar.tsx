@@ -17,7 +17,8 @@ export function Navbar() {
     { to: '/', label: 'Home' },
     { to: '/products', label: 'Shop' },
     { to: '/custom-order', label: 'Special Order' },
-    { to: '/track-order', label: 'Track Order' },
+    { to: '/feedback', label: 'Feedback' },
+    { to: '/support', label: 'Support' },
   ];
 
   return (
