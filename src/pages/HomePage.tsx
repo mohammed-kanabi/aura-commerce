@@ -1,8 +1,9 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowRight, Leaf, Truck, ShieldCheck, Clock, ChevronRight, Sparkles } from 'lucide-react';
+import { ArrowRight, Truck, ShieldCheck, Clock, ChevronRight, Apple } from 'lucide-react';
 import { products, categories } from '@/data/mock';
 import { ProductCard } from '@/components/ProductCard';
+import logoImg from '@/assets/logo.png';
 
 const features = [
   { icon: Leaf, title: 'Farm Fresh', desc: 'Sourced from local farms' },
