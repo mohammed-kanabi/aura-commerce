@@ -15,6 +15,8 @@ import CheckoutPage from "@/pages/CheckoutPage";
 import TrackOrderPage from "@/pages/TrackOrderPage";
 import LoginPage from "@/pages/LoginPage";
 import ProfilePage from "@/pages/ProfilePage";
+import FeedbackPage from "@/pages/FeedbackPage";
+import SupportPage from "@/pages/SupportPage";
 import AdminDashboard from "@/pages/admin/AdminDashboard";
 import AdminProducts from "@/pages/admin/AdminProducts";
 import AdminOrders from "@/pages/admin/AdminOrders";
@@ -23,6 +25,8 @@ import AdminCategories from "@/pages/admin/AdminCategories";
 import AdminAnalytics from "@/pages/admin/AdminAnalytics";
 import AdminCustomRequests from "@/pages/admin/AdminCustomRequests";
 import AdminSettings from "@/pages/admin/AdminSettings";
+import AdminFeedback from "@/pages/admin/AdminFeedback";
+import AdminTickets from "@/pages/admin/AdminTickets";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -45,6 +49,8 @@ const App = () => (
               <Route path="/checkout" element={<CheckoutPage />} />
               <Route path="/track-order" element={<TrackOrderPage />} />
               <Route path="/profile" element={<ProfilePage />} />
+              <Route path="/feedback" element={<FeedbackPage />} />
+              <Route path="/support" element={<SupportPage />} />
             </Route>
 
             {/* Auth */}
@@ -59,6 +65,8 @@ const App = () => (
               <Route path="categories" element={<AdminCategories />} />
               <Route path="analytics" element={<AdminAnalytics />} />
               <Route path="custom-requests" element={<AdminCustomRequests />} />
+              <Route path="feedback" element={<AdminFeedback />} />
+              <Route path="tickets" element={<AdminTickets />} />
               <Route path="settings" element={<AdminSettings />} />
             </Route>
 

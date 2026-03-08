@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Phone, ArrowRight, Leaf, ShieldCheck } from 'lucide-react';
+import { Phone, ArrowRight, Leaf, ShieldCheck, UserPlus, LogIn } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
@@ -8,14 +8,20 @@ import { useNavigate } from 'react-router-dom';
 export default function LoginPage() {
   const [phone, setPhone] = useState('');
   const [otp, setOtp] = useState('');
+  const [fullName, setFullName] = useState('');
   const [step, setStep] = useState<'phone' | 'otp'>('phone');
+  const [mode, setMode] = useState<'login' | 'signup'>('login');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
   const handleSendOtp = async () => {
     if (!phone.trim()) { toast.error('Please enter your phone number'); return; }
+    if (mode === 'signup' && !fullName.trim()) { toast.error('Please enter your name'); return; }
     setLoading(true);
-    const { error } = await supabase.auth.signInWithOtp({ phone: phone.trim() });
+    const { error } = await supabase.auth.signInWithOtp({
+      phone: phone.trim(),
+      options: mode === 'signup' ? { data: { full_name: fullName.trim() } } : undefined,
+    });
     setLoading(false);
     if (error) {
       toast.error(error.message);
@@ -33,7 +39,7 @@ export default function LoginPage() {
     if (error) {
       toast.error(error.message);
     } else {
-      toast.success('Welcome to Sami Market!');
+      toast.success(mode === 'signup' ? 'Account created! Welcome to Sami Market!' : 'Welcome back!');
       navigate('/');
     }
   };
@@ -45,7 +51,6 @@ export default function LoginPage() {
         animate={{ opacity: 1, y: 0 }}
         className="w-full max-w-md"
       >
-        {/* Logo */}
         <div className="text-center mb-10">
           <div className="w-16 h-16 rounded-2xl gradient-primary flex items-center justify-center mx-auto mb-4">
             <Leaf className="w-8 h-8 text-primary-foreground" />
@@ -54,18 +59,50 @@ export default function LoginPage() {
           <p className="text-muted-foreground mt-1">Fresh groceries, delivered to you</p>
         </div>
 
+        {/* Mode Toggle */}
+        <div className="flex bg-secondary rounded-2xl p-1 mb-6">
+          <button
+            onClick={() => { setMode('login'); setStep('phone'); setOtp(''); }}
+            className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-semibold transition-all ${
+              mode === 'login' ? 'bg-primary text-primary-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
+            }`}
+          >
+            <LogIn className="w-4 h-4" /> Sign In
+          </button>
+          <button
+            onClick={() => { setMode('signup'); setStep('phone'); setOtp(''); }}
+            className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-semibold transition-all ${
+              mode === 'signup' ? 'bg-primary text-primary-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
+            }`}
+          >
+            <UserPlus className="w-4 h-4" /> Sign Up
+          </button>
+        </div>
+
         <div className="bg-card rounded-3xl border border-border p-8">
           <h2 className="text-xl font-bold text-card-foreground mb-2">
-            {step === 'phone' ? 'Sign In' : 'Verify Code'}
+            {step === 'phone' ? (mode === 'signup' ? 'Create Account' : 'Sign In') : 'Verify Code'}
           </h2>
           <p className="text-sm text-muted-foreground mb-6">
             {step === 'phone'
-              ? 'Enter your phone number to get started'
+              ? (mode === 'signup' ? 'Enter your name and phone number' : 'Enter your phone number to sign in')
               : `We sent a code to ${phone}`}
           </p>
 
           {step === 'phone' ? (
             <div className="space-y-4">
+              {mode === 'signup' && (
+                <div>
+                  <label className="text-sm font-medium text-foreground mb-1.5 block">Full Name</label>
+                  <input
+                    value={fullName}
+                    onChange={e => setFullName(e.target.value)}
+                    placeholder="Your full name"
+                    type="text"
+                    className="w-full px-4 py-3.5 rounded-2xl bg-background border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring text-lg"
+                  />
+                </div>
+              )}
               <div>
                 <label className="text-sm font-medium text-foreground mb-1.5 block">Phone Number</label>
                 <div className="relative">
@@ -73,7 +110,7 @@ export default function LoginPage() {
                   <input
                     value={phone}
                     onChange={e => setPhone(e.target.value)}
-                    placeholder="+1 555 123 4567"
+                    placeholder="+964 7XX XXX XXXX"
                     type="tel"
                     className="w-full pl-12 pr-4 py-3.5 rounded-2xl bg-background border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring text-lg"
                   />
@@ -105,7 +142,7 @@ export default function LoginPage() {
                 disabled={loading}
                 className="w-full flex items-center justify-center gap-2 py-4 rounded-2xl gradient-primary text-primary-foreground font-semibold text-lg hover:opacity-90 transition-opacity disabled:opacity-50"
               >
-                {loading ? 'Verifying...' : 'Verify & Sign In'}
+                {loading ? 'Verifying...' : mode === 'signup' ? 'Create Account' : 'Verify & Sign In'}
               </button>
               <button
                 onClick={() => { setStep('phone'); setOtp(''); }}

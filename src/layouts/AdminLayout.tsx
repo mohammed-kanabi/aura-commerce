@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { LayoutDashboard, Package, ShoppingBag, BarChart3, Settings, ChevronLeft, Leaf, Users, Tag, MessageSquare } from 'lucide-react';
+import { LayoutDashboard, Package, ShoppingBag, BarChart3, Settings, ChevronLeft, Leaf, Users, Tag, MessageSquare, Star, LifeBuoy } from 'lucide-react';
 import { Outlet } from 'react-router-dom';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
@@ -12,6 +12,8 @@ const navItems = [
   { to: '/admin/categories', icon: Tag, label: 'Categories' },
   { to: '/admin/analytics', icon: BarChart3, label: 'Analytics' },
   { to: '/admin/custom-requests', icon: MessageSquare, label: 'Requests' },
+  { to: '/admin/feedback', icon: Star, label: 'Feedback' },
+  { to: '/admin/tickets', icon: LifeBuoy, label: 'Tickets' },
   { to: '/admin/settings', icon: Settings, label: 'Settings' },
 ];
 
