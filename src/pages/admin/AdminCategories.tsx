@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Plus, Edit, Trash2, X, Save, Tag } from 'lucide-react';
+import { Plus, Edit, Trash2, X, Save, Tag, SmilePlus } from 'lucide-react';
+import EmojiPicker, { EmojiClickData } from 'emoji-picker-react';
 import { categories as initialCategories } from '@/data/mock';
 import { Category } from '@/types';
 import { toast } from 'sonner';
@@ -20,7 +21,14 @@ export default function AdminCategories() {
   const [editingCat, setEditingCat] = useState<Category | null>(null);
   const [form, setForm] = useState({ name: '', icon: '📦' });
 
-  const openAdd = () => { setEditingCat(null); setForm({ name: '', icon: '📦' }); setShowModal(true); };
+  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+
+  const onEmojiClick = (emojiData: EmojiClickData) => {
+    setForm(prev => ({ ...prev, icon: emojiData.emoji }));
+    setShowEmojiPicker(false);
+  };
+
+  const openAdd = () => { setEditingCat(null); setForm({ name: '', icon: '📦' }); setShowModal(true); setShowEmojiPicker(false); };
   const openEdit = (cat: Category) => { setEditingCat(cat); setForm({ name: cat.name, icon: cat.icon }); setShowModal(true); };
 
   const handleSave = () => {
@@ -88,10 +96,23 @@ export default function AdminCategories() {
                   <input value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} placeholder="Category name"
                     className="w-full px-4 py-3 rounded-xl bg-background border border-border/60 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring" />
                 </div>
-                <div>
+                <div className="relative">
                   <label className="text-sm font-semibold text-foreground mb-2 block">Icon (emoji)</label>
-                  <input value={form.icon} onChange={e => setForm({ ...form, icon: e.target.value })}
-                    className="w-full px-4 py-3 rounded-xl bg-background border border-border/60 text-foreground focus:outline-none focus:ring-2 focus:ring-ring text-2xl" />
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setShowEmojiPicker(!showEmojiPicker)}
+                      className="w-14 h-14 rounded-xl bg-background border border-border/60 flex items-center justify-center text-3xl hover:bg-secondary/50 transition-colors"
+                    >
+                      {form.icon || <SmilePlus className="w-6 h-6 text-muted-foreground" />}
+                    </button>
+                    <p className="text-xs text-muted-foreground">Click to pick an emoji</p>
+                  </div>
+                  {showEmojiPicker && (
+                    <div className="absolute z-50 mt-2 left-0">
+                      <EmojiPicker onEmojiClick={onEmojiClick} width={320} height={400} />
+                    </div>
+                  )}
                 </div>
                 <button onClick={handleSave} className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl gradient-primary text-primary-foreground font-semibold hover:opacity-90 transition-opacity shadow-md shadow-primary/20">
                   {editingCat ? <><Save className="w-4 h-4" /> Update</> : <><Plus className="w-4 h-4" /> Add Category</>}
