@@ -1,6 +1,6 @@
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line, AreaChart, Area } from 'recharts';
 import { motion } from 'framer-motion';
-import { TrendingUp, TrendingDown, Calendar } from 'lucide-react';
+import { TrendingUp, TrendingDown, Calendar, ArrowUpRight, ArrowDownRight, Eye, MousePointer, ShoppingCart, RotateCcw } from 'lucide-react';
 
 const dailyData = Array.from({ length: 30 }, (_, i) => ({
   day: i + 1,
@@ -19,68 +19,111 @@ const weeklyGrowth = [
 ];
 
 const metrics = [
-  { label: 'Conversion Rate', value: '5.2%', change: '+0.8%', up: true },
-  { label: 'Avg Session', value: '3m 15s', change: '+18s', up: true },
-  { label: 'Bounce Rate', value: '28%', change: '-3.1%', up: false },
-  { label: 'Cart Abandon', value: '14%', change: '-2.8%', up: false },
+  { label: 'Conversion Rate', value: '5.2%', change: '+0.8%', up: true, icon: ShoppingCart, gradient: 'from-emerald-500 to-teal-600' },
+  { label: 'Avg Session', value: '3m 15s', change: '+18s', up: true, icon: Eye, gradient: 'from-blue-500 to-indigo-600' },
+  { label: 'Bounce Rate', value: '28%', change: '-3.1%', up: false, icon: RotateCcw, gradient: 'from-rose-500 to-pink-600' },
+  { label: 'Cart Abandon', value: '14%', change: '-2.8%', up: false, icon: MousePointer, gradient: 'from-amber-500 to-orange-600' },
 ];
+
+const container = {
+  hidden: { opacity: 0 },
+  show: { opacity: 1, transition: { staggerChildren: 0.08 } },
+};
+const item = {
+  hidden: { opacity: 0, y: 20 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.4 } },
+};
 
 export default function AdminAnalytics() {
   return (
-    <div className="space-y-8">
-      <div className="flex items-center justify-between">
+    <motion.div variants={container} initial="hidden" animate="show" className="space-y-8">
+      <motion.div variants={item} className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Analytics</h1>
-          <p className="text-muted-foreground">Detailed market performance insights.</p>
+          <h1 className="text-2xl md:text-3xl font-bold text-foreground">Analytics</h1>
+          <p className="text-muted-foreground text-sm mt-0.5">Detailed market performance insights</p>
         </div>
-        <div className="flex items-center gap-2 px-4 py-2 rounded-2xl bg-card border border-border text-sm text-muted-foreground">
+        <div className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-card border border-border/60 text-sm text-muted-foreground shadow-sm">
           <Calendar className="w-4 h-4" /> Last 30 days
         </div>
-      </div>
+      </motion.div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {metrics.map((m, i) => (
-          <motion.div key={m.label} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}
-            className="bg-card rounded-2xl border border-border p-5">
-            <p className="text-sm text-muted-foreground mb-1">{m.label}</p>
-            <p className="text-2xl font-bold text-foreground">{m.value}</p>
-            <span className={`text-xs font-semibold flex items-center gap-0.5 mt-1 ${m.up ? 'text-success' : 'text-destructive'}`}>
-              {m.up ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}{m.change}
-            </span>
+          <motion.div key={m.label} variants={item}
+            className="bg-card rounded-2xl border border-border/60 p-5 hover:shadow-lg hover:shadow-primary/5 hover:-translate-y-0.5 transition-all duration-300">
+            <div className="flex items-start justify-between mb-4">
+              <div className={`p-2.5 rounded-xl bg-gradient-to-br ${m.gradient} shadow-lg`}>
+                <m.icon className="w-5 h-5 text-white" />
+              </div>
+              <span className={`inline-flex items-center gap-0.5 text-xs font-bold px-2 py-1 rounded-lg ${
+                m.up ? 'bg-success/10 text-success' : 'bg-destructive/10 text-destructive'
+              }`}>
+                {m.up ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}
+                {m.change}
+              </span>
+            </div>
+            <p className="text-2xl font-extrabold text-foreground tracking-tight">{m.value}</p>
+            <p className="text-xs text-muted-foreground mt-0.5">{m.label}</p>
           </motion.div>
         ))}
       </div>
 
-      <div className="bg-card rounded-2xl border border-border p-6">
-        <h3 className="font-semibold text-card-foreground mb-4">Daily Revenue</h3>
+      <motion.div variants={item} className="bg-card rounded-2xl border border-border/60 p-6">
+        <div className="flex items-center justify-between mb-6">
+          <div>
+            <h3 className="font-bold text-foreground">Daily Revenue</h3>
+            <p className="text-xs text-muted-foreground mt-0.5">Revenue trend over the last 30 days</p>
+          </div>
+        </div>
         <div className="h-[300px]">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={dailyData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="hsl(80, 20%, 88%)" />
-              <XAxis dataKey="day" tick={{ fontSize: 12 }} stroke="hsl(150, 10%, 45%)" />
-              <YAxis tick={{ fontSize: 12 }} stroke="hsl(150, 10%, 45%)" />
-              <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid hsl(80, 20%, 88%)' }} />
-              <Area type="monotone" dataKey="revenue" fill="hsl(142, 60%, 38%, 0.1)" stroke="hsl(142, 60%, 38%)" strokeWidth={2} />
+              <defs>
+                <linearGradient id="dailyRevGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity={0.2} />
+                  <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity={0} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" strokeOpacity={0.5} />
+              <XAxis dataKey="day" tick={{ fontSize: 11 }} stroke="hsl(var(--muted-foreground))" strokeOpacity={0.5} tickLine={false} axisLine={false} />
+              <YAxis tick={{ fontSize: 11 }} stroke="hsl(var(--muted-foreground))" strokeOpacity={0.5} tickLine={false} axisLine={false} />
+              <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid hsl(var(--border))', backgroundColor: 'hsl(var(--card))', boxShadow: '0 10px 40px -10px rgba(0,0,0,0.1)' }} />
+              <Area type="monotone" dataKey="revenue" fill="url(#dailyRevGrad)" stroke="hsl(var(--primary))" strokeWidth={2.5} />
             </AreaChart>
           </ResponsiveContainer>
         </div>
-      </div>
+      </motion.div>
 
-      <div className="bg-card rounded-2xl border border-border p-6">
-        <h3 className="font-semibold text-card-foreground mb-4">Customer Growth</h3>
+      <motion.div variants={item} className="bg-card rounded-2xl border border-border/60 p-6">
+        <div className="flex items-center justify-between mb-6">
+          <div>
+            <h3 className="font-bold text-foreground">Customer Growth</h3>
+            <p className="text-xs text-muted-foreground mt-0.5">New vs returning customers</p>
+          </div>
+          <div className="flex items-center gap-4 text-xs">
+            <span className="flex items-center gap-1.5">
+              <div className="w-2.5 h-2.5 rounded-full bg-primary" />
+              New Users
+            </span>
+            <span className="flex items-center gap-1.5">
+              <div className="w-2.5 h-2.5 rounded-full bg-accent" />
+              Returning
+            </span>
+          </div>
+        </div>
         <div className="h-[300px]">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={weeklyGrowth}>
-              <CartesianGrid strokeDasharray="3 3" stroke="hsl(80, 20%, 88%)" />
-              <XAxis dataKey="week" tick={{ fontSize: 12 }} stroke="hsl(150, 10%, 45%)" />
-              <YAxis tick={{ fontSize: 12 }} stroke="hsl(150, 10%, 45%)" />
-              <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid hsl(80, 20%, 88%)' }} />
-              <Line type="monotone" dataKey="users" stroke="hsl(142, 60%, 38%)" strokeWidth={2} dot={{ r: 4 }} />
-              <Line type="monotone" dataKey="returning" stroke="hsl(34, 90%, 55%)" strokeWidth={2} dot={{ r: 4 }} />
+              <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" strokeOpacity={0.5} />
+              <XAxis dataKey="week" tick={{ fontSize: 12 }} stroke="hsl(var(--muted-foreground))" strokeOpacity={0.5} tickLine={false} axisLine={false} />
+              <YAxis tick={{ fontSize: 12 }} stroke="hsl(var(--muted-foreground))" strokeOpacity={0.5} tickLine={false} axisLine={false} />
+              <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid hsl(var(--border))', backgroundColor: 'hsl(var(--card))' }} />
+              <Line type="monotone" dataKey="users" stroke="hsl(var(--primary))" strokeWidth={2.5} dot={{ r: 4, fill: 'hsl(var(--card))', strokeWidth: 2.5 }} />
+              <Line type="monotone" dataKey="returning" stroke="hsl(var(--accent))" strokeWidth={2.5} dot={{ r: 4, fill: 'hsl(var(--card))', strokeWidth: 2.5 }} />
             </LineChart>
           </ResponsiveContainer>
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }
