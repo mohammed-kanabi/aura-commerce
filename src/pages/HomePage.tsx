@@ -3,15 +3,9 @@ import { motion } from 'framer-motion';
 import { ArrowRight, Truck, ShieldCheck, Clock, ChevronRight, Apple, Plus, Heart } from 'lucide-react';
 import { products, categories } from '@/data/mock';
 import { ProductCard } from '@/components/ProductCard';
+import { useTranslation } from 'react-i18next';
 import logoImg from '@/assets/logo.png';
 import { useSiteSettings } from '@/store/siteSettings';
-
-const features = [
-  { icon: Apple, title: 'Farm Fresh', desc: 'Sourced from local farms', color: 'bg-primary/10 text-primary' },
-  { icon: Truck, title: 'Same-Day Delivery', desc: 'Order before 2pm', color: 'bg-accent/10 text-accent' },
-  { icon: ShieldCheck, title: 'Quality Guaranteed', desc: '100% satisfaction', color: 'bg-success/10 text-success' },
-  { icon: Clock, title: 'Open 7 Days', desc: 'Always available', color: 'bg-warning/10 text-warning' },
-];
 
 const categoryColors: Record<string, string> = {
   'Fresh Fruits': 'from-red-400/20 to-orange-400/20',
@@ -36,15 +30,19 @@ const item = {
 export default function HomePage() {
   const featured = products.filter(p => p.featured);
   const { settings: site } = useSiteSettings();
+  const { t } = useTranslation();
 
-
-
+  const features = [
+    { icon: Apple, title: t('home.farmFresh'), desc: t('home.farmFreshDesc'), color: 'bg-primary/10 text-primary' },
+    { icon: Truck, title: t('home.sameDayDelivery'), desc: t('home.sameDayDeliveryDesc'), color: 'bg-accent/10 text-accent' },
+    { icon: ShieldCheck, title: t('home.qualityGuaranteed'), desc: t('home.qualityGuaranteedDesc'), color: 'bg-success/10 text-success' },
+    { icon: Clock, title: t('home.open7Days'), desc: t('home.open7DaysDesc'), color: 'bg-warning/10 text-warning' },
+  ];
 
   return (
     <div className="space-y-0">
       {/* ── Hero ── */}
       <section className="relative overflow-hidden">
-        {/* Decorative blobs */}
         <div className="absolute top-0 right-0 w-[500px] h-[500px] rounded-full bg-primary/5 blur-[120px] -z-10" />
         <div className="absolute bottom-0 left-0 w-[400px] h-[400px] rounded-full bg-accent/5 blur-[100px] -z-10" />
 
@@ -78,24 +76,24 @@ export default function HomePage() {
             <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.15 }}>
               <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 text-primary text-sm font-medium mb-5">
                 <Heart className="w-3.5 h-3.5 fill-primary" />
-                Trusted by 2,000+ families
+                {t('home.trustedBy')}
               </div>
               <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-lg mx-auto leading-relaxed">
-                {site.siteTagline} — {site.siteDescription}
+                {t('home.tagline')}
               </p>
               <div className="flex flex-col sm:flex-row gap-3 justify-center">
                 <Link
                   to="/products"
                   className="group inline-flex items-center justify-center gap-2 px-8 py-4 rounded-2xl gradient-primary text-primary-foreground font-semibold text-lg shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 hover:-translate-y-0.5 transition-all duration-300"
                 >
-                  Shop Now
+                  {t('home.shopNow')}
                   <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
                 </Link>
                 <Link
                   to="/custom-order"
                   className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-2xl bg-card border-2 border-border text-foreground font-semibold text-lg hover:bg-secondary hover:-translate-y-0.5 transition-all duration-300"
                 >
-                  Special Order
+                  {t('home.specialOrder')}
                 </Link>
               </div>
             </motion.div>
@@ -132,12 +130,12 @@ export default function HomePage() {
         <div className="flex items-end justify-between mb-8">
           <div>
             <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-primary text-sm font-semibold uppercase tracking-wider mb-1">
-              Browse
+              {t('home.browse')}
             </motion.p>
-            <h2 className="text-2xl md:text-3xl font-bold text-foreground">Shop by Category</h2>
+            <h2 className="text-2xl md:text-3xl font-bold text-foreground">{t('home.shopByCategory')}</h2>
           </div>
           <Link to="/products" className="text-primary text-sm font-medium flex items-center gap-1 hover:gap-2 transition-all">
-            View All <ChevronRight className="w-4 h-4" />
+            {t('home.viewAll')} <ChevronRight className="w-4 h-4" />
           </Link>
         </div>
 
@@ -159,7 +157,7 @@ export default function HomePage() {
                 </div>
                 <div className="relative z-10 text-center">
                   <span className="text-sm font-bold text-foreground block">{cat.name}</span>
-                  <span className="text-xs text-muted-foreground">{cat.count} items</span>
+                  <span className="text-xs text-muted-foreground">{cat.count} {t('products.items')}</span>
                 </div>
               </Link>
             </motion.div>
@@ -172,11 +170,11 @@ export default function HomePage() {
         <div className="container mx-auto px-4 py-14 md:py-20">
           <div className="flex items-end justify-between mb-8">
             <div>
-              <p className="text-primary text-sm font-semibold uppercase tracking-wider mb-1">Fresh Picks</p>
-              <h2 className="text-2xl md:text-3xl font-bold text-foreground">Today's Best</h2>
+              <p className="text-primary text-sm font-semibold uppercase tracking-wider mb-1">{t('home.freshPicks')}</p>
+              <h2 className="text-2xl md:text-3xl font-bold text-foreground">{t('home.todaysBest')}</h2>
             </div>
             <Link to="/products" className="text-primary text-sm font-medium flex items-center gap-1 hover:gap-2 transition-all">
-              View All <ChevronRight className="w-4 h-4" />
+              {t('home.viewAll')} <ChevronRight className="w-4 h-4" />
             </Link>
           </div>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-5">
@@ -197,20 +195,19 @@ export default function HomePage() {
         >
           <div className="relative z-10 max-w-xl mx-auto text-center">
             <h2 className="text-3xl md:text-4xl font-bold text-primary-foreground mb-4">
-              Can't Find What You Need?
+              {t('home.cantFind')}
             </h2>
             <p className="text-primary-foreground/80 text-lg mb-8 leading-relaxed">
-              Place a special order for bulk quantities, specialty items, or hard-to-find produce.
+              {t('home.cantFindDesc')}
             </p>
             <Link
               to="/custom-order"
               className="group inline-flex items-center gap-2 px-8 py-4 rounded-2xl bg-card text-foreground font-semibold text-lg hover:bg-card/90 shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300"
             >
-              Place Special Order
+              {t('home.placeSpecialOrder')}
               <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
             </Link>
           </div>
-          {/* Decorative circles */}
           <div className="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-primary-foreground/10 blur-2xl" />
           <div className="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-primary-foreground/10 blur-2xl" />
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 rounded-full bg-primary-foreground/5 blur-3xl" />
@@ -227,20 +224,20 @@ export default function HomePage() {
             className="max-w-lg mx-auto text-center"
           >
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent/10 text-accent text-xs font-semibold mb-4">
-              📬 Stay Updated
+              {t('home.stayUpdated')}
             </div>
-            <h2 className="text-2xl font-bold text-foreground mb-2">Weekly Deals & Recipes</h2>
+            <h2 className="text-2xl font-bold text-foreground mb-2">{t('home.weeklyDeals')}</h2>
             <p className="text-muted-foreground mb-6 text-sm leading-relaxed">
-              Fresh deals, seasonal produce tips, and recipe ideas from {site.siteName}.
+              {t('home.weeklyDealsDesc')} {site.siteName}.
             </p>
             <div className="flex gap-2">
               <input
                 type="email"
-                placeholder="Enter your email"
+                placeholder={t('home.enterEmail')}
                 className="flex-1 px-5 py-3.5 rounded-2xl bg-background border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring transition-shadow"
               />
               <button className="px-6 py-3.5 rounded-2xl gradient-primary text-primary-foreground font-semibold hover:opacity-90 hover:-translate-y-0.5 transition-all duration-300 shadow-sm hover:shadow-md">
-                Subscribe
+                {t('home.subscribe')}
               </button>
             </div>
           </motion.div>

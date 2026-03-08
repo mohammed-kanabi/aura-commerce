@@ -1,18 +1,20 @@
 import { Link, useLocation } from 'react-router-dom';
 import { Home, Grid3X3, ShoppingCart, Pencil, MapPin } from 'lucide-react';
 import { useCartStore } from '@/store';
-
-const tabs = [
-  { to: '/', icon: Home, label: 'Home' },
-  { to: '/products', icon: Grid3X3, label: 'Shop' },
-  { to: '/cart', icon: ShoppingCart, label: 'Cart' },
-  { to: '/custom-order', icon: Pencil, label: 'Special' },
-  { to: '/track-order', icon: MapPin, label: 'Track' },
-];
+import { useTranslation } from 'react-i18next';
 
 export function BottomNav() {
   const location = useLocation();
   const itemCount = useCartStore(s => s.itemCount());
+  const { t } = useTranslation();
+
+  const tabs = [
+    { to: '/', icon: Home, label: t('nav.home') },
+    { to: '/products', icon: Grid3X3, label: t('nav.shop') },
+    { to: '/cart', icon: ShoppingCart, label: t('nav.cart') },
+    { to: '/custom-order', icon: Pencil, label: t('nav.specialOrder') },
+    { to: '/track-order', icon: MapPin, label: t('nav.track') },
+  ];
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-50 md:hidden glass border-t border-border">
@@ -29,7 +31,7 @@ export function BottomNav() {
             >
               <tab.icon className="w-5 h-5" />
               <span className="text-[10px] font-medium">{tab.label}</span>
-              {tab.label === 'Cart' && itemCount > 0 && (
+              {tab.to === '/cart' && itemCount > 0 && (
                 <span className="absolute -top-1 right-0 w-4 h-4 rounded-full gradient-primary text-primary-foreground text-[9px] flex items-center justify-center font-bold">
                   {itemCount}
                 </span>
