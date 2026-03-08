@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { ArrowRight, Truck, ShieldCheck, Clock, ChevronRight, Apple } from 'lucide-react';
 import { products, categories } from '@/data/mock';
 import { ProductCard } from '@/components/ProductCard';
+import FloatingLines from '@/components/FloatingLines';
 import logoImg from '@/assets/logo.png';
 
 const features = [
