@@ -4,6 +4,7 @@ import { ArrowRight, Truck, ShieldCheck, Clock, ChevronRight, Apple, Plus, Heart
 import { products, categories } from '@/data/mock';
 import { ProductCard } from '@/components/ProductCard';
 import logoImg from '@/assets/logo.png';
+import { useSiteSettings } from '@/store/siteSettings';
 
 const features = [
   { icon: Apple, title: 'Farm Fresh', desc: 'Sourced from local farms', color: 'bg-primary/10 text-primary' },
@@ -34,6 +35,7 @@ const item = {
 
 export default function HomePage() {
   const featured = products.filter(p => p.featured);
+  const { settings: site } = useSiteSettings();
 
 
 
@@ -55,7 +57,7 @@ export default function HomePage() {
               className="flex flex-col items-center mb-6"
             >
               <div className="relative mb-4">
-                <img src={logoImg} alt="Sami Market" className="w-24 h-24 md:w-32 md:h-32 object-contain drop-shadow-xl" />
+                <img src={site.logoUrl || logoImg} alt={site.siteName} className="w-24 h-24 md:w-32 md:h-32 object-contain drop-shadow-xl" />
                 <Link to="/products">
                   <motion.div
                     className="absolute -top-2 -right-2 w-8 h-8 rounded-full gradient-primary flex items-center justify-center shadow-lg cursor-pointer z-20"
@@ -68,8 +70,8 @@ export default function HomePage() {
                 </Link>
               </div>
               <h1 className="text-5xl md:text-7xl lg:text-8xl font-extrabold leading-none tracking-tight">
-                <span className="text-gradient">Sami</span>
-                <span className="text-foreground"> Market</span>
+                <span className="text-gradient">{site.siteName.split(' ')[0]}</span>
+                <span className="text-foreground"> {site.siteName.split(' ').slice(1).join(' ')}</span>
               </h1>
             </motion.div>
 
@@ -79,7 +81,7 @@ export default function HomePage() {
                 Trusted by 2,000+ families
               </div>
               <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-lg mx-auto leading-relaxed">
-                Your local fresh market — farm-fresh produce, quality meats, artisan bakery, and pantry essentials.
+                {site.siteTagline} — {site.siteDescription}
               </p>
               <div className="flex flex-col sm:flex-row gap-3 justify-center">
                 <Link
@@ -229,7 +231,7 @@ export default function HomePage() {
             </div>
             <h2 className="text-2xl font-bold text-foreground mb-2">Weekly Deals & Recipes</h2>
             <p className="text-muted-foreground mb-6 text-sm leading-relaxed">
-              Fresh deals, seasonal produce tips, and recipe ideas from Sami Market.
+              Fresh deals, seasonal produce tips, and recipe ideas from {site.siteName}.
             </p>
             <div className="flex gap-2">
               <input

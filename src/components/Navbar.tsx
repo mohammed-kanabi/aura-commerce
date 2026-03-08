@@ -7,8 +7,10 @@ import { ProfileSidebar } from '@/components/ProfileSidebar';
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import logoImg from '@/assets/logo.png';
+import { useSiteSettings } from '@/store/siteSettings';
 
 export function Navbar() {
+  const { settings: siteSettings } = useSiteSettings();
   const itemCount = useCartStore(s => s.itemCount());
   const { user, signOut } = useAuth();
   const { currency, setCurrency } = useCurrencyStore();
@@ -37,8 +39,8 @@ export function Navbar() {
       <div className="container mx-auto flex items-center justify-between h-16 px-4">
         {/* Logo */}
         <Link to="/" className="flex items-center gap-2.5 group">
-          <img src={logoImg} alt="Sami Market" className="w-9 h-9 rounded-xl object-contain group-hover:scale-105 transition-transform" />
-          <span className="font-bold text-lg text-foreground tracking-tight">Sami Market</span>
+          <img src={siteSettings.logoUrl || logoImg} alt={siteSettings.siteName} className="w-9 h-9 rounded-xl object-contain group-hover:scale-105 transition-transform" />
+          <span className="font-bold text-lg text-foreground tracking-tight">{siteSettings.siteName}</span>
         </Link>
 
         {/* Desktop Nav Links */}
