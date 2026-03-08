@@ -76,14 +76,11 @@ export function Navbar() {
             )}
           </Link>
           {user ? (
-            <>
-              <Link to="/profile" className="p-2 rounded-full hover:bg-secondary transition-colors">
+            <ProfileSidebar>
+              <button className="p-2 rounded-full hover:bg-secondary transition-colors">
                 <User className="w-5 h-5 text-muted-foreground" />
-              </Link>
-              <button onClick={signOut} className="hidden md:flex p-2 rounded-full hover:bg-secondary transition-colors" title="Sign out">
-                <LogOut className="w-5 h-5 text-muted-foreground" />
               </button>
-            </>
+            </ProfileSidebar>
           ) : (
             <div className="hidden md:flex items-center gap-2">
               <Link
@@ -128,10 +125,9 @@ export function Navbar() {
                   }`}>{l.label}</Link>
               ))}
               {user ? (
-                <>
-                  <Link to="/profile" onClick={() => setMobileOpen(false)} className="px-4 py-3 rounded-xl text-sm font-medium text-muted-foreground hover:bg-secondary">My Profile</Link>
-                  <button onClick={() => { signOut(); setMobileOpen(false); }} className="px-4 py-3 rounded-xl text-sm font-medium text-destructive hover:bg-destructive/10 text-left">Sign Out</button>
-                </>
+                <ProfileSidebar>
+                  <button onClick={() => setMobileOpen(false)} className="w-full px-4 py-3 rounded-xl text-sm font-medium text-muted-foreground hover:bg-secondary text-left">My Profile</button>
+                </ProfileSidebar>
               ) : (
                 <div className="flex gap-2">
                   <Link to="/login" onClick={() => setMobileOpen(false)} className="flex-1 px-4 py-3 rounded-xl text-sm font-medium border border-border text-foreground text-center">Sign In</Link>
