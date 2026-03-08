@@ -30,29 +30,28 @@ export function ProductCard({ product, index = 0 }: ProductCardProps) {
       transition={{ delay: index * 0.05, duration: 0.4 }}
     >
       <Link to={`/products/${product.id}`} className="group block">
-        <div className="bg-card rounded-2xl border border-border overflow-hidden hover-lift">
+        <div className="bg-card rounded-xl border border-border overflow-hidden hover-lift">
           {/* Image */}
-          <div className="relative aspect-square overflow-hidden bg-secondary">
+          <div className="relative aspect-[4/3] overflow-hidden bg-secondary">
             <img
               src={product.image}
               alt={product.name}
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
             />
             {product.originalPrice && (
-              <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-destructive text-destructive-foreground text-xs font-bold">
+              <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-destructive text-destructive-foreground text-[10px] font-bold">
                 -{getDiscountPercentage(product.price, product.originalPrice)}%
               </span>
             )}
-            {/* Quick actions */}
             <div className="absolute inset-0 bg-foreground/0 group-hover:bg-foreground/10 transition-colors flex items-center justify-center gap-2 opacity-0 group-hover:opacity-100">
-              <button className="p-2.5 rounded-full bg-card/90 backdrop-blur-sm hover:bg-primary hover:text-primary-foreground transition-colors">
-                <Eye className="w-4 h-4" />
+              <button className="p-2 rounded-full bg-card/90 backdrop-blur-sm hover:bg-primary hover:text-primary-foreground transition-colors">
+                <Eye className="w-3.5 h-3.5" />
               </button>
               <button
                 onClick={handleAddToCart}
-                className="p-2.5 rounded-full bg-card/90 backdrop-blur-sm hover:bg-primary hover:text-primary-foreground transition-colors"
+                className="p-2 rounded-full bg-card/90 backdrop-blur-sm hover:bg-primary hover:text-primary-foreground transition-colors"
               >
-                <ShoppingCart className="w-4 h-4" />
+                <ShoppingCart className="w-3.5 h-3.5" />
               </button>
             </div>
           </div>
