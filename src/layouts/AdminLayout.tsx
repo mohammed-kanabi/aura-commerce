@@ -16,6 +16,7 @@ const navItems = [
   { to: '/admin/feedback', icon: Star, label: 'Feedback' },
   { to: '/admin/tickets', icon: LifeBuoy, label: 'Tickets' },
   { to: '/admin/settings', icon: Settings, label: 'Settings' },
+  { to: '/admin/customize', icon: Palette, label: 'Customize' },
 ];
 
 export function AdminLayout() {
@@ -31,9 +32,7 @@ export function AdminLayout() {
         <div className="p-4 flex items-center justify-between border-b border-border">
           {!collapsed && (
             <Link to="/" className="flex items-center gap-2 font-bold text-lg">
-              <div className="w-8 h-8 rounded-lg gradient-primary flex items-center justify-center">
-                <Leaf className="w-5 h-5 text-primary-foreground" />
-              </div>
+              <img src={logoImg} alt="Sami Market" className="w-8 h-8 rounded-lg object-contain" />
               <span className="text-foreground">Sami Market</span>
             </Link>
           )}
@@ -70,9 +69,7 @@ export function AdminLayout() {
       <div className="flex-1 flex flex-col">
         <header className="md:hidden flex items-center justify-between p-4 border-b border-border bg-card">
           <Link to="/" className="flex items-center gap-2 font-bold">
-            <div className="w-7 h-7 rounded-lg gradient-primary flex items-center justify-center">
-              <Leaf className="w-4 h-4 text-primary-foreground" />
-            </div>
+            <img src={logoImg} alt="Sami Market" className="w-7 h-7 rounded-lg object-contain" />
             <span className="text-foreground">Admin</span>
           </Link>
           <div className="flex gap-1.5 overflow-x-auto">
