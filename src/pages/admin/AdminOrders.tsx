@@ -10,6 +10,7 @@ export default function AdminOrders() {
   const [orders, setOrders] = useState(sampleOrders);
   const [search, setSearch] = useState('');
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const currency = useCurrencyStore(s => s.currency);
 
   const updateStatus = (orderId: string, status: string) => {
     setOrders(orders.map(o => o.id === orderId ? { ...o, status: status as any, updatedAt: new Date().toISOString() } : o));

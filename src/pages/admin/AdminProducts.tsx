@@ -10,6 +10,7 @@ import { toast } from 'sonner';
 export default function AdminProducts() {
   const [productList, setProductList] = useState<Product[]>(mockProducts);
   const [search, setSearch] = useState('');
+  const currency = useCurrencyStore(s => s.currency);
   const [showModal, setShowModal] = useState(false);
   const [form, setForm] = useState({ name: '', price: '', category: 'Fruits', description: '', stock: '' });
 
