@@ -1,9 +1,10 @@
 import { Link, useLocation } from 'react-router-dom';
-import { LayoutDashboard, Package, ShoppingBag, BarChart3, Settings, ChevronLeft, Users, Tag, MessageSquare, Star, LifeBuoy, Palette, Store } from 'lucide-react';
+import { LayoutDashboard, Package, ShoppingBag, BarChart3, Settings, ChevronLeft, Users, Tag, MessageSquare, Star, LifeBuoy, Palette, Store, LogOut, Bell } from 'lucide-react';
 import logoImg from '@/assets/logo.png';
 import { Outlet } from 'react-router-dom';
 import { useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
+import { useSiteSettings } from '@/store/siteSettings';
 
 const navSections = [
   {
@@ -39,70 +40,72 @@ const allItems = navSections.flatMap(s => s.items);
 export function AdminLayout() {
   const [collapsed, setCollapsed] = useState(false);
   const location = useLocation();
+  const { settings: site } = useSiteSettings();
 
   const isActive = (item: { to: string; end?: boolean }) => {
     if (item.end) return location.pathname === item.to;
     return location.pathname.startsWith(item.to) && item.to !== '/admin';
   };
 
+  const currentPage = allItems.find(item => isActive(item)) || allItems[0];
+
   return (
     <div className="min-h-screen bg-background flex">
       {/* Sidebar */}
       <motion.aside
-        animate={{ width: collapsed ? 72 : 260 }}
-        transition={{ duration: 0.2, ease: 'easeInOut' }}
-        className="hidden md:flex flex-col h-screen sticky top-0 bg-card border-r border-border"
+        animate={{ width: collapsed ? 76 : 272 }}
+        transition={{ duration: 0.25, ease: [0.4, 0, 0.2, 1] }}
+        className="hidden md:flex flex-col h-screen sticky top-0 bg-card/80 backdrop-blur-xl border-r border-border/60"
       >
-        {/* Logo */}
-        <div className="h-16 flex items-center justify-between px-4 border-b border-border">
+        {/* Logo Area */}
+        <div className={`h-[72px] flex items-center gap-3 px-5 border-b border-border/60 ${collapsed ? 'justify-center' : ''}`}>
+          <div className="w-9 h-9 rounded-xl overflow-hidden shrink-0 shadow-sm">
+            <img src={site.logoUrl || logoImg} alt={site.siteName} className="w-full h-full object-contain" />
+          </div>
           {!collapsed && (
-            <Link to="/" className="flex items-center gap-2.5">
-              <img src={logoImg} alt="Sami Market" className="w-8 h-8 rounded-lg object-contain" />
-              <span className="font-bold text-foreground tracking-tight">Admin</span>
-            </Link>
-          )}
-          {collapsed && (
-            <img src={logoImg} alt="Sami Market" className="w-8 h-8 rounded-lg object-contain mx-auto" />
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex-1 min-w-0">
+              <p className="font-bold text-foreground text-sm truncate">{site.siteName}</p>
+              <p className="text-[11px] text-muted-foreground truncate">Admin Panel</p>
+            </motion.div>
           )}
           <button
             onClick={() => setCollapsed(!collapsed)}
-            className={`p-1.5 rounded-lg hover:bg-secondary transition-colors ${collapsed ? 'mx-auto mt-0' : ''}`}
+            className="p-1.5 rounded-lg hover:bg-secondary/80 transition-colors shrink-0"
           >
-            <ChevronLeft className={`w-4 h-4 text-muted-foreground transition-transform duration-200 ${collapsed ? 'rotate-180' : ''}`} />
+            <ChevronLeft className={`w-4 h-4 text-muted-foreground transition-transform duration-300 ${collapsed ? 'rotate-180' : ''}`} />
           </button>
         </div>
 
         {/* Nav */}
-        <nav className="flex-1 overflow-y-auto py-4 px-3 space-y-6">
+        <nav className="flex-1 overflow-y-auto py-5 px-3 space-y-6 scrollbar-none">
           {navSections.map(section => (
             <div key={section.label}>
               {!collapsed && (
-                <p className="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/60">
+                <p className="px-3 mb-2.5 text-[10px] font-bold uppercase tracking-[0.15em] text-muted-foreground/50">
                   {section.label}
                 </p>
               )}
-              <div className="space-y-0.5">
+              {collapsed && <div className="h-px bg-border/40 mx-2 mb-2" />}
+              <div className="space-y-1">
                 {section.items.map(item => {
                   const active = isActive(item);
                   return (
                     <Link
                       key={item.to}
                       to={item.to}
-                      className={`group relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-medium transition-all duration-150 ${
+                      title={collapsed ? item.label : undefined}
+                      className={`group relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-medium transition-all duration-200 ${
                         active
-                          ? 'bg-primary/10 text-primary'
+                          ? 'bg-primary text-primary-foreground shadow-md shadow-primary/20'
                           : 'text-muted-foreground hover:bg-secondary/80 hover:text-foreground'
-                      }`}
+                      } ${collapsed ? 'justify-center' : ''}`}
                     >
-                      {active && (
-                        <motion.div
-                          layoutId="admin-nav-indicator"
-                          className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-full bg-primary"
-                          transition={{ type: 'spring', stiffness: 350, damping: 30 }}
-                        />
+                      <item.icon className={`w-[18px] h-[18px] shrink-0 transition-colors ${active ? 'text-primary-foreground' : 'text-muted-foreground group-hover:text-foreground'}`} />
+                      {!collapsed && (
+                        <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+                          {item.label}
+                        </motion.span>
                       )}
-                      <item.icon className={`w-[18px] h-[18px] shrink-0 transition-colors ${active ? 'text-primary' : 'text-muted-foreground group-hover:text-foreground'}`} />
-                      {!collapsed && <span>{item.label}</span>}
                     </Link>
                   );
                 })}
@@ -112,10 +115,10 @@ export function AdminLayout() {
         </nav>
 
         {/* Footer */}
-        <div className="p-3 border-t border-border">
+        <div className="p-3 border-t border-border/60">
           <Link
             to="/"
-            className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-medium text-muted-foreground hover:bg-secondary/80 hover:text-foreground transition-all"
+            className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-medium text-muted-foreground hover:bg-secondary/80 hover:text-foreground transition-all ${collapsed ? 'justify-center' : ''}`}
           >
             <Store className="w-[18px] h-[18px] shrink-0" />
             {!collapsed && <span>Back to Store</span>}
@@ -125,24 +128,51 @@ export function AdminLayout() {
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Mobile Header */}
-        <header className="md:hidden flex items-center justify-between p-3 border-b border-border bg-card sticky top-0 z-40">
-          <Link to="/" className="flex items-center gap-2">
-            <img src={logoImg} alt="Sami Market" className="w-7 h-7 rounded-lg object-contain" />
-            <span className="font-bold text-foreground text-sm">Admin</span>
-          </Link>
-          <div className="flex gap-1 overflow-x-auto scrollbar-none">
-            {allItems.slice(0, 6).map(item => {
+        {/* Top Header Bar */}
+        <header className="sticky top-0 z-40 bg-card/80 backdrop-blur-xl border-b border-border/60">
+          <div className="flex items-center justify-between h-[72px] px-4 md:px-8">
+            {/* Mobile: Logo + Nav */}
+            <div className="md:hidden flex items-center gap-3">
+              <Link to="/" className="flex items-center gap-2">
+                <img src={site.logoUrl || logoImg} alt={site.siteName} className="w-7 h-7 rounded-lg object-contain" />
+                <span className="font-bold text-foreground text-sm">Admin</span>
+              </Link>
+            </div>
+
+            {/* Desktop: Page Title */}
+            <div className="hidden md:block">
+              <h2 className="text-lg font-bold text-foreground">{currentPage.label}</h2>
+              <p className="text-xs text-muted-foreground">Manage your store</p>
+            </div>
+
+            {/* Right Actions */}
+            <div className="flex items-center gap-2">
+              <button className="relative p-2.5 rounded-xl hover:bg-secondary/80 transition-colors">
+                <Bell className="w-[18px] h-[18px] text-muted-foreground" />
+                <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-destructive" />
+              </button>
+              <div className="w-9 h-9 rounded-xl gradient-primary flex items-center justify-center text-primary-foreground text-sm font-bold shadow-sm">
+                A
+              </div>
+            </div>
+          </div>
+
+          {/* Mobile Nav Scrollbar */}
+          <div className="md:hidden flex gap-1 px-4 pb-3 overflow-x-auto scrollbar-none">
+            {allItems.map(item => {
               const active = isActive(item);
               return (
                 <Link
                   key={item.to}
                   to={item.to}
-                  className={`p-2 rounded-xl transition-all ${
-                    active ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-secondary'
+                  className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition-all ${
+                    active
+                      ? 'bg-primary text-primary-foreground shadow-sm'
+                      : 'bg-secondary/60 text-muted-foreground hover:bg-secondary'
                   }`}
                 >
-                  <item.icon className="w-[18px] h-[18px]" />
+                  <item.icon className="w-3.5 h-3.5" />
+                  {item.label}
                 </Link>
               );
             })}
