@@ -1,11 +1,12 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowRight, Leaf, Truck, ShieldCheck, Clock, ChevronRight, Sparkles } from 'lucide-react';
+import { ArrowRight, Truck, ShieldCheck, Clock, ChevronRight, Apple } from 'lucide-react';
 import { products, categories } from '@/data/mock';
 import { ProductCard } from '@/components/ProductCard';
+import logoImg from '@/assets/logo.png';
 
 const features = [
-  { icon: Leaf, title: 'Farm Fresh', desc: 'Sourced from local farms' },
+  { icon: Apple, title: 'Farm Fresh', desc: 'Sourced from local farms' },
   { icon: Truck, title: 'Same-Day Delivery', desc: 'Order before 2pm' },
   { icon: ShieldCheck, title: 'Quality Guaranteed', desc: '100% satisfaction' },
   { icon: Clock, title: 'Open 7 Days', desc: 'Always available for you' },
@@ -33,9 +34,9 @@ export default function HomePage() {
         <div className="container mx-auto px-4 py-16 md:py-28">
           <div className="max-w-3xl mx-auto text-center">
             <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
-              <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 text-primary text-sm font-semibold mb-6">
-                <Sparkles className="w-4 h-4" /> Fresh Daily at Sami Market
-              </span>
+              <div className="flex justify-center mb-6">
+                <img src={logoImg} alt="Sami Market" className="w-24 h-24 object-contain" />
+              </div>
               <h1 className="text-4xl md:text-6xl lg:text-7xl font-extrabold text-foreground leading-tight mb-6">
                 Your Local{' '}
                 <span className="text-gradient">Fresh Market</span>
