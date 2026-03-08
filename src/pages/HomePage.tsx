@@ -52,10 +52,10 @@ export default function HomePage() {
               initial={{ scale: 0.8, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ duration: 0.5, type: 'spring' }}
-              className="flex justify-center mb-6"
+              className="flex flex-col items-center mb-6"
             >
-              <div className="relative">
-                <img src={logoImg} alt="Sami Market" className="w-28 h-28 md:w-36 md:h-36 object-contain drop-shadow-xl" />
+              <div className="relative mb-4">
+                <img src={logoImg} alt="Sami Market" className="w-24 h-24 md:w-32 md:h-32 object-contain drop-shadow-xl" />
                 <Link to="/products">
                   <motion.div
                     className="absolute -top-2 -right-2 w-8 h-8 rounded-full gradient-primary flex items-center justify-center shadow-lg cursor-pointer z-20"
@@ -67,20 +67,19 @@ export default function HomePage() {
                   </motion.div>
                 </Link>
               </div>
+              <h1 className="text-5xl md:text-7xl lg:text-8xl font-extrabold leading-none tracking-tight">
+                <span className="text-gradient">Sami</span>
+                <span className="text-foreground"> Market</span>
+              </h1>
             </motion.div>
 
             <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.15 }}>
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 text-primary text-sm font-medium mb-6">
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 text-primary text-sm font-medium mb-5">
                 <Heart className="w-3.5 h-3.5 fill-primary" />
                 Trusted by 2,000+ families
               </div>
-              <h1 className="text-4xl md:text-6xl lg:text-7xl font-extrabold text-foreground leading-[1.1] mb-5">
-                Your Local
-                <br />
-                <span className="text-gradient">Fresh Market</span>
-              </h1>
-              <p className="text-base md:text-lg text-muted-foreground mb-8 max-w-lg mx-auto leading-relaxed">
-                Farm-fresh produce, quality meats, artisan bakery, and pantry essentials — delivered to your door.
+              <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-lg mx-auto leading-relaxed">
+                Your local fresh market — farm-fresh produce, quality meats, artisan bakery, and pantry essentials.
               </p>
               <div className="flex flex-col sm:flex-row gap-3 justify-center">
                 <Link
