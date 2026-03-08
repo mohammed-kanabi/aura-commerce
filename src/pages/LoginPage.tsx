@@ -159,6 +159,13 @@ export default function LoginPage() {
             <span>Your information is secure and private</span>
           </div>
         </div>
+
+        {/* Admin Demo - remove for production */}
+        <div className="mt-4 text-center">
+          <a href="/admin" className="text-xs text-muted-foreground hover:text-foreground underline transition-colors">
+            Admin Demo →
+          </a>
+        </div>
       </motion.div>
     </div>
   );

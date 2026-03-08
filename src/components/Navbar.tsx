@@ -97,12 +97,7 @@ export function Navbar() {
               </Link>
             </div>
           )}
-          <Link
-            to="/admin"
-            className="hidden md:inline-flex px-3 py-1.5 rounded-full text-xs font-medium bg-secondary text-secondary-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
-          >
-            Admin
-          </Link>
+          {/* Admin link - demo only, remove for production */}
           <button className="md:hidden p-2" onClick={() => setMobileOpen(!mobileOpen)}>
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -134,7 +129,7 @@ export function Navbar() {
                   <Link to="/login?mode=signup" onClick={() => setMobileOpen(false)} className="flex-1 px-4 py-3 rounded-xl text-sm font-medium gradient-primary text-primary-foreground text-center">Sign Up</Link>
                 </div>
               )}
-              <Link to="/admin" onClick={() => setMobileOpen(false)} className="px-4 py-3 rounded-xl text-sm font-medium bg-secondary text-secondary-foreground">Admin</Link>
+              {/* Admin link - demo only, remove for production */}
             </div>
           </motion.div>
         )}
