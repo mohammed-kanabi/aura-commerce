@@ -4,6 +4,7 @@ import { ArrowRight, Truck, ShieldCheck, Clock, ChevronRight, Apple, Plus, Heart
 import { products, categories } from '@/data/mock';
 import { ProductCard } from '@/components/ProductCard';
 import logoImg from '@/assets/logo.png';
+import { useSiteSettings } from '@/store/siteSettings';
 
 const features = [
   { icon: Apple, title: 'Farm Fresh', desc: 'Sourced from local farms', color: 'bg-primary/10 text-primary' },
@@ -34,6 +35,7 @@ const item = {
 
 export default function HomePage() {
   const featured = products.filter(p => p.featured);
+  const { settings: site } = useSiteSettings();
 
 
 
