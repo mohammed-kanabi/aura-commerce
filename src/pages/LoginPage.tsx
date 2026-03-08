@@ -4,7 +4,7 @@ import { Phone, ArrowRight, ShieldCheck, UserPlus, LogIn } from 'lucide-react';
 import logoImg from '@/assets/logo.png';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 
 export default function LoginPage() {
   const [phone, setPhone] = useState('');
