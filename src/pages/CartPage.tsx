@@ -1,11 +1,12 @@
 import { motion } from 'framer-motion';
 import { Minus, Plus, Trash2, ArrowRight, ShoppingBag } from 'lucide-react';
 import { useCartStore } from '@/store';
-import { formatCurrency } from '@/lib/format';
+import { useCurrencyStore, formatPrice } from '@/store/currency';
 import { Link } from 'react-router-dom';
 
 export default function CartPage() {
   const { items, updateQuantity, removeItem, total } = useCartStore();
+  const currency = useCurrencyStore(s => s.currency);
 
   if (items.length === 0) {
     return (
@@ -61,7 +62,7 @@ export default function CartPage() {
                     </button>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="font-bold text-foreground">{formatCurrency(item.product.price * item.quantity)}</span>
+                    <span className="font-bold text-foreground">{formatPrice(item.product.price * item.quantity, currency)}</span>
                     <button onClick={() => removeItem(item.product.id)} className="p-2 rounded-xl hover:bg-destructive/10 text-destructive transition-colors">
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -78,7 +79,7 @@ export default function CartPage() {
           <div className="space-y-3 mb-6">
             <div className="flex justify-between text-sm">
               <span className="text-muted-foreground">Subtotal</span>
-              <span className="text-foreground font-medium">{formatCurrency(total())}</span>
+              <span className="text-foreground font-medium">{formatPrice(total(), currency)}</span>
             </div>
             <div className="flex justify-between text-sm">
               <span className="text-muted-foreground">Shipping</span>
@@ -86,7 +87,7 @@ export default function CartPage() {
             </div>
             <div className="border-t border-border pt-3 flex justify-between">
               <span className="font-semibold text-foreground">Total</span>
-              <span className="text-xl font-bold text-foreground">{formatCurrency(total())}</span>
+              <span className="text-xl font-bold text-foreground">{formatPrice(total(), currency)}</span>
             </div>
           </div>
           <Link

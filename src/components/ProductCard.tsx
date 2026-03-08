@@ -1,6 +1,7 @@
 import { Product } from '@/types';
-import { formatCurrency, getDiscountPercentage } from '@/lib/format';
+import { getDiscountPercentage } from '@/lib/format';
 import { useCartStore } from '@/store';
+import { useCurrencyStore, formatPrice } from '@/store/currency';
 import { ShoppingCart, Star, Eye } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -13,6 +14,7 @@ interface ProductCardProps {
 
 export function ProductCard({ product, index = 0 }: ProductCardProps) {
   const addItem = useCartStore(s => s.addItem);
+  const currency = useCurrencyStore(s => s.currency);
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -66,9 +68,9 @@ export function ProductCard({ product, index = 0 }: ProductCardProps) {
             </div>
             <div className="flex items-center justify-between">
               <div className="flex items-baseline gap-2">
-                <span className="text-lg font-bold text-foreground">{formatCurrency(product.price)}</span>
+                <span className="text-lg font-bold text-foreground">{formatPrice(product.price, currency)}</span>
                 {product.originalPrice && (
-                  <span className="text-sm text-muted-foreground line-through">{formatCurrency(product.originalPrice)}</span>
+                  <span className="text-sm text-muted-foreground line-through">{formatPrice(product.originalPrice, currency)}</span>
                 )}
               </div>
               <button

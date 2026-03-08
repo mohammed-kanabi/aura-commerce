@@ -2,12 +2,14 @@ import { Link, useLocation } from 'react-router-dom';
 import { ShoppingCart, Search, Menu, X, Leaf, User, LogOut } from 'lucide-react';
 import { useCartStore } from '@/store';
 import { useAuth } from '@/hooks/useAuth';
+import { useCurrencyStore, type CurrencyCode } from '@/store/currency';
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export function Navbar() {
   const itemCount = useCartStore(s => s.itemCount());
   const { user, signOut } = useAuth();
+  const { currency, setCurrency } = useCurrencyStore();
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
 
@@ -45,6 +47,21 @@ export function Navbar() {
         </div>
 
         <div className="flex items-center gap-2">
+          {/* Currency Switcher */}
+          <div className="flex items-center bg-secondary rounded-full p-0.5 text-xs font-semibold">
+            <button
+              onClick={() => setCurrency('USD')}
+              className={`px-2.5 py-1.5 rounded-full transition-all ${currency === 'USD' ? 'bg-primary text-primary-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
+            >
+              $
+            </button>
+            <button
+              onClick={() => setCurrency('IQD')}
+              className={`px-2.5 py-1.5 rounded-full transition-all ${currency === 'IQD' ? 'bg-primary text-primary-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
+            >
+              د.ع
+            </button>
+          </div>
           <Link to="/products" className="p-2 rounded-full hover:bg-secondary transition-colors">
             <Search className="w-5 h-5 text-muted-foreground" />
           </Link>
