@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowRight, Truck, ShieldCheck, Clock, ChevronRight, Apple, Sparkles, Heart } from 'lucide-react';
+import { ArrowRight, Truck, ShieldCheck, Clock, ChevronRight, Apple, Leaf, Heart } from 'lucide-react';
 import { products, categories } from '@/data/mock';
 import { ProductCard } from '@/components/ProductCard';
 import logoImg from '@/assets/logo.png';
@@ -58,7 +58,7 @@ export default function HomePage() {
                   animate={{ scale: [1, 1.15, 1] }}
                   transition={{ repeat: Infinity, duration: 2 }}
                 >
-                  <Sparkles className="w-4 h-4 text-primary-foreground" />
+                  <Leaf className="w-4 h-4 text-primary-foreground" />
                 </motion.div>
               </div>
             </motion.div>
