@@ -84,12 +84,20 @@ export function Navbar() {
               </button>
             </>
           ) : (
-            <Link
-              to="/login"
-              className="hidden md:inline-flex px-4 py-2 rounded-full text-sm font-medium gradient-primary text-primary-foreground hover:opacity-90 transition-opacity"
-            >
-              Sign In
-            </Link>
+            <div className="hidden md:flex items-center gap-2">
+              <Link
+                to="/login"
+                className="px-4 py-2 rounded-full text-sm font-medium border border-border text-foreground hover:bg-secondary transition-colors"
+              >
+                Sign In
+              </Link>
+              <Link
+                to="/login?mode=signup"
+                className="px-4 py-2 rounded-full text-sm font-medium gradient-primary text-primary-foreground hover:opacity-90 transition-opacity"
+              >
+                Sign Up
+              </Link>
+            </div>
           )}
           <Link
             to="/admin"
@@ -124,7 +132,10 @@ export function Navbar() {
                   <button onClick={() => { signOut(); setMobileOpen(false); }} className="px-4 py-3 rounded-xl text-sm font-medium text-destructive hover:bg-destructive/10 text-left">Sign Out</button>
                 </>
               ) : (
-                <Link to="/login" onClick={() => setMobileOpen(false)} className="px-4 py-3 rounded-xl text-sm font-medium gradient-primary text-primary-foreground text-center">Sign In</Link>
+                <div className="flex gap-2">
+                  <Link to="/login" onClick={() => setMobileOpen(false)} className="flex-1 px-4 py-3 rounded-xl text-sm font-medium border border-border text-foreground text-center">Sign In</Link>
+                  <Link to="/login?mode=signup" onClick={() => setMobileOpen(false)} className="flex-1 px-4 py-3 rounded-xl text-sm font-medium gradient-primary text-primary-foreground text-center">Sign Up</Link>
+                </div>
               )}
               <Link to="/admin" onClick={() => setMobileOpen(false)} className="px-4 py-3 rounded-xl text-sm font-medium bg-secondary text-secondary-foreground">Admin</Link>
             </div>
