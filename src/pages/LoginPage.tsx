@@ -4,7 +4,7 @@ import { Phone, ArrowRight, ShieldCheck, UserPlus, LogIn } from 'lucide-react';
 import logoImg from '@/assets/logo.png';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 
 export default function LoginPage() {
   const [phone, setPhone] = useState('');
@@ -53,11 +53,11 @@ export default function LoginPage() {
         animate={{ opacity: 1, y: 0 }}
         className="w-full max-w-md"
       >
-        <div className="text-center mb-10">
+        <Link to="/" className="text-center mb-10 block">
           <img src={logoImg} alt="Sami Market" className="w-20 h-20 mx-auto mb-4 object-contain" />
           <h1 className="text-3xl font-bold text-foreground">Sami Market</h1>
           <p className="text-muted-foreground mt-1">Fresh groceries, delivered to you</p>
-        </div>
+        </Link>
 
         {/* Mode Toggle */}
         <div className="flex bg-secondary rounded-2xl p-1 mb-6">
