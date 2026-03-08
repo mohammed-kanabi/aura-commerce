@@ -13,6 +13,7 @@ export default function ProductDetailPage() {
   const { id } = useParams();
   const product = products.find(p => p.id === id);
   const addItem = useCartStore(s => s.addItem);
+  const currency = useCurrencyStore(s => s.currency);
   const [qty, setQty] = useState(1);
 
   if (!product) {
@@ -59,10 +60,10 @@ export default function ProductDetailPage() {
           </div>
 
           <div className="flex items-baseline gap-3 mb-6">
-            <span className="text-3xl font-bold text-foreground">{formatCurrency(product.price)}</span>
+            <span className="text-3xl font-bold text-foreground">{formatPrice(product.price, currency)}</span>
             {product.originalPrice && (
               <>
-                <span className="text-lg text-muted-foreground line-through">{formatCurrency(product.originalPrice)}</span>
+                <span className="text-lg text-muted-foreground line-through">{formatPrice(product.originalPrice, currency)}</span>
                 <span className="px-2 py-0.5 rounded-full bg-destructive/10 text-destructive text-sm font-semibold">
                   -{getDiscountPercentage(product.price, product.originalPrice)}%
                 </span>

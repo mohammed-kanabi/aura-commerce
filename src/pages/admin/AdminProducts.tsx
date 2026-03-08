@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Plus, Search, Edit, Trash2, X } from 'lucide-react';
 import { products as mockProducts } from '@/data/mock';
 import { Product } from '@/types';
-import { formatCurrency } from '@/lib/format';
+import { formatPrice, useCurrencyStore } from '@/store/currency';
 import { FileUpload } from '@/components/FileUpload';
 import { toast } from 'sonner';
 

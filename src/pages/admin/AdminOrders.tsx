@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Search, Eye, ChevronDown } from 'lucide-react';
 import { sampleOrders } from '@/data/mock';
-import { formatCurrency } from '@/lib/format';
+import { formatPrice, useCurrencyStore } from '@/store/currency';
 
 const statusOptions = ['pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled'];
 
