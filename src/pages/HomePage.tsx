@@ -1,8 +1,13 @@
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { ArrowRight, Truck, ShieldCheck, Clock, ChevronRight, Apple, Plus, Heart } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { ArrowRight, Truck, ShieldCheck, Clock, ChevronRight, Apple, Plus, Heart, X } from 'lucide-react';
 import { products, categories } from '@/data/mock';
 import { ProductCard } from '@/components/ProductCard';
+import { formatPrice } from '@/store/currency';
+import { useCurrencyStore } from '@/store/currency';
+import { useCartStore } from '@/store';
+import { toast } from 'sonner';
+import { useState } from 'react';
 import logoImg from '@/assets/logo.png';
 
 const features = [
