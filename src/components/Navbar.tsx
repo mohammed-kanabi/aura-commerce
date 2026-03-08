@@ -1,8 +1,9 @@
 import { Link, useLocation } from 'react-router-dom';
-import { ShoppingCart, Search, Menu, X, Leaf, User, LogOut } from 'lucide-react';
+import { ShoppingCart, Search, Menu, X, Leaf, User } from 'lucide-react';
 import { useCartStore } from '@/store';
 import { useAuth } from '@/hooks/useAuth';
-import { useCurrencyStore, type CurrencyCode } from '@/store/currency';
+import { useCurrencyStore } from '@/store/currency';
+import { ProfileSidebar } from '@/components/ProfileSidebar';
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
