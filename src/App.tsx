@@ -44,6 +44,7 @@ const App = () => (
   <QueryClientProvider client={queryClient}>
     <AuthProvider>
       <TooltipProvider>
+        <ThemeApplier />
         <Toaster />
         <Sonner />
         <BrowserRouter>
@@ -77,6 +78,7 @@ const App = () => (
               <Route path="feedback" element={<AdminFeedback />} />
               <Route path="tickets" element={<AdminTickets />} />
               <Route path="settings" element={<AdminSettings />} />
+              <Route path="customize" element={<AdminCustomize />} />
             </Route>
 
             <Route path="*" element={<NotFound />} />
