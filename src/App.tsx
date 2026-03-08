@@ -27,9 +27,18 @@ import AdminCustomRequests from "@/pages/admin/AdminCustomRequests";
 import AdminSettings from "@/pages/admin/AdminSettings";
 import AdminFeedback from "@/pages/admin/AdminFeedback";
 import AdminTickets from "@/pages/admin/AdminTickets";
+import AdminCustomize from "@/pages/admin/AdminCustomize";
 import NotFound from "./pages/NotFound";
+import { useThemeStore, applyTheme } from "@/store/theme";
+import { useEffect } from "react";
 
 const queryClient = new QueryClient();
+
+function ThemeApplier() {
+  const theme = useThemeStore(s => s.theme);
+  useEffect(() => { applyTheme(theme); }, [theme]);
+  return null;
+}
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
