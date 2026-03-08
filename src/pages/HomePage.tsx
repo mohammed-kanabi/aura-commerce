@@ -40,6 +40,10 @@ const item = {
 export default function HomePage() {
   const featured = products.filter(p => p.featured);
 
+  const [showFeatured, setShowFeatured] = useState(false);
+  const currency = useCurrencyStore(s => s.currency);
+  const addItem = useCartStore(s => s.addItem);
+
   return (
     <div className="space-y-0">
       {/* ── Hero ── */}
