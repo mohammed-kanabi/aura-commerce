@@ -1,13 +1,8 @@
 import { Link } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowRight, Truck, ShieldCheck, Clock, ChevronRight, Apple, Plus, Heart, X } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { ArrowRight, Truck, ShieldCheck, Clock, ChevronRight, Apple, Plus, Heart } from 'lucide-react';
 import { products, categories } from '@/data/mock';
 import { ProductCard } from '@/components/ProductCard';
-import { formatPrice } from '@/store/currency';
-import { useCurrencyStore } from '@/store/currency';
-import { useCartStore } from '@/store';
-import { toast } from 'sonner';
-import { useState } from 'react';
 import logoImg from '@/assets/logo.png';
 
 const features = [
@@ -40,9 +35,8 @@ const item = {
 export default function HomePage() {
   const featured = products.filter(p => p.featured);
 
-  const [showFeatured, setShowFeatured] = useState(false);
-  const currency = useCurrencyStore(s => s.currency);
-  const addItem = useCartStore(s => s.addItem);
+
+
 
   return (
     <div className="space-y-0">
@@ -62,55 +56,16 @@ export default function HomePage() {
             >
               <div className="relative">
                 <img src={logoImg} alt="Sami Market" className="w-28 h-28 md:w-36 md:h-36 object-contain drop-shadow-xl" />
-                <motion.button
-                  onClick={() => setShowFeatured(!showFeatured)}
-                  className="absolute -top-2 -right-2 w-8 h-8 rounded-full gradient-primary flex items-center justify-center shadow-lg cursor-pointer z-20"
-                  animate={{ scale: showFeatured ? 1 : [1, 1.15, 1] }}
-                  transition={{ repeat: showFeatured ? 0 : Infinity, duration: 2 }}
-                  whileTap={{ scale: 0.9 }}
-                >
-                  {showFeatured ? <X className="w-4 h-4 text-primary-foreground" /> : <Plus className="w-4 h-4 text-primary-foreground" />}
-                </motion.button>
-
-                {/* Featured Products Popup */}
-                <AnimatePresence>
-                  {showFeatured && (
-                    <motion.div
-                      initial={{ opacity: 0, scale: 0.9, y: -10 }}
-                      animate={{ opacity: 1, scale: 1, y: 0 }}
-                      exit={{ opacity: 0, scale: 0.9, y: -10 }}
-                      transition={{ type: 'spring', stiffness: 300, damping: 25 }}
-                      className="absolute top-full right-0 mt-3 w-72 md:w-80 bg-card border border-border rounded-2xl shadow-2xl z-30 overflow-hidden"
-                    >
-                      <div className="p-4 border-b border-border flex items-center justify-between">
-                        <h3 className="font-bold text-foreground text-sm">🔥 Featured Products</h3>
-                        <Link to="/products" className="text-primary text-xs font-medium hover:underline">View All</Link>
-                      </div>
-                      <div className="max-h-72 overflow-y-auto p-2 space-y-1">
-                        {featured.slice(0, 5).map(p => (
-                          <div key={p.id} className="flex items-center gap-3 p-2 rounded-xl hover:bg-secondary/60 transition-colors group">
-                            <Link to={`/products/${p.id}`} className="shrink-0">
-                              <img src={p.image} alt={p.name} className="w-12 h-12 rounded-xl object-cover" />
-                            </Link>
-                            <div className="flex-1 min-w-0">
-                              <Link to={`/products/${p.id}`} className="text-sm font-semibold text-foreground line-clamp-1 hover:text-primary transition-colors">{p.name}</Link>
-                              <p className="text-xs text-muted-foreground">{p.category}</p>
-                            </div>
-                            <div className="text-right shrink-0">
-                              <p className="text-sm font-bold text-foreground">{formatPrice(p.price, currency)}</p>
-                              <button
-                                onClick={() => { addItem(p); toast.success(`${p.name} added`); }}
-                                className="text-[10px] font-semibold text-primary hover:underline"
-                              >
-                                + Add
-                              </button>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                <Link to="/products">
+                  <motion.div
+                    className="absolute -top-2 -right-2 w-8 h-8 rounded-full gradient-primary flex items-center justify-center shadow-lg cursor-pointer z-20"
+                    animate={{ scale: [1, 1.15, 1] }}
+                    transition={{ repeat: Infinity, duration: 2 }}
+                    whileTap={{ scale: 0.9 }}
+                  >
+                    <Plus className="w-4 h-4 text-primary-foreground" />
+                  </motion.div>
+                </Link>
               </div>
             </motion.div>
 
