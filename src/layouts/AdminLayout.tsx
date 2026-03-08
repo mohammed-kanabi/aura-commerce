@@ -1,5 +1,6 @@
 import { Link, useLocation } from 'react-router-dom';
-import { LayoutDashboard, Package, ShoppingBag, BarChart3, Settings, ChevronLeft, Leaf, Users, Tag, MessageSquare, Star, LifeBuoy } from 'lucide-react';
+import { LayoutDashboard, Package, ShoppingBag, BarChart3, Settings, ChevronLeft, Users, Tag, MessageSquare, Star, LifeBuoy, Palette } from 'lucide-react';
+import logoImg from '@/assets/logo.png';
 import { Outlet } from 'react-router-dom';
 import { useState } from 'react';
 import { motion } from 'framer-motion';

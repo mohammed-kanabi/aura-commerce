@@ -1,11 +1,12 @@
 import { Link, useLocation } from 'react-router-dom';
-import { ShoppingCart, Search, Menu, X, Leaf, User } from 'lucide-react';
+import { ShoppingCart, Search, Menu, X, User } from 'lucide-react';
 import { useCartStore } from '@/store';
 import { useAuth } from '@/hooks/useAuth';
 import { useCurrencyStore } from '@/store/currency';
 import { ProfileSidebar } from '@/components/ProfileSidebar';
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import logoImg from '@/assets/logo.png';
 
 export function Navbar() {
   const itemCount = useCartStore(s => s.itemCount());
@@ -26,9 +27,7 @@ export function Navbar() {
     <nav className="fixed top-0 left-0 right-0 z-50 glass">
       <div className="container mx-auto flex items-center justify-between h-16 px-4">
         <Link to="/" className="flex items-center gap-2 font-bold text-xl">
-          <div className="w-9 h-9 rounded-xl gradient-primary flex items-center justify-center">
-            <Leaf className="w-5 h-5 text-primary-foreground" />
-          </div>
+          <img src={logoImg} alt="Sami Market" className="w-9 h-9 rounded-xl object-contain" />
           <span className="text-foreground">Sami Market</span>
         </Link>
 
