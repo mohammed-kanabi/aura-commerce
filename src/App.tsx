@@ -28,6 +28,7 @@ import AdminSettings from "@/pages/admin/AdminSettings";
 import AdminFeedback from "@/pages/admin/AdminFeedback";
 import AdminTickets from "@/pages/admin/AdminTickets";
 import AdminCustomize from "@/pages/admin/AdminCustomize";
+import AdminWallet from "@/pages/admin/AdminWallet";
 import NotFound from "./pages/NotFound";
 import { useThemeStore, applyTheme } from "@/store/theme";
 import { useEffect } from "react";
@@ -79,6 +80,7 @@ const App = () => (
               <Route path="tickets" element={<AdminTickets />} />
               <Route path="settings" element={<AdminSettings />} />
               <Route path="customize" element={<AdminCustomize />} />
+              <Route path="wallet" element={<AdminWallet />} />
             </Route>
 
             <Route path="*" element={<NotFound />} />
