@@ -55,8 +55,8 @@ export function ProductCard({ product, index = 0 }: ProductCardProps) {
             {/* Countdown timer badge */}
             {hasTimedDiscount && (
               <div className="absolute bottom-2 start-2 end-2 flex justify-center">
-                <div className="px-2.5 py-1 rounded-xl bg-foreground/80 backdrop-blur-sm text-background">
-                  <CountdownTimer endsAt={product.discountEndsAt!} className="text-background" />
+                <div className="px-2 py-1 rounded-xl bg-card/90 backdrop-blur-sm border border-border/30 shadow-sm">
+                  <CountdownTimer endsAt={product.discountEndsAt!} />
                 </div>
               </div>
             )}

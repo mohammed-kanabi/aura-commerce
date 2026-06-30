@@ -6,6 +6,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { toast } from 'sonner';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { AvatarCropper } from '@/components/AvatarCropper';
 
 interface Profile {
   full_name: string;
@@ -45,15 +46,25 @@ export default function ProfilePage() {
     setLoading(false);
   };
 
-  const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!e.target.files?.[0] || !user) return;
+  const [cropFile, setCropFile] = useState<File | null>(null);
+
+  const handleAvatarSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!e.target.files?.[0]) return;
     const file = e.target.files[0];
     if (!file.type.startsWith('image/')) { toast.error('Please select an image'); return; }
-    if (file.size > 5 * 1024 * 1024) { toast.error('Image must be under 5MB'); return; }
+    if (file.size > 10 * 1024 * 1024) { toast.error('Image must be under 10MB'); return; }
+    setCropFile(file);
+    // Reset input so same file can be selected again
+    e.target.value = '';
+  };
 
+  const handleCroppedUpload = async (blob: Blob) => {
+    if (!user) return;
+    setCropFile(null);
     setUploading(true);
-    const ext = file.name.split('.').pop();
-    const path = `${user.id}/avatar.${ext}`;
+
+    const path = `${user.id}/avatar.webp`;
+    const file = new File([blob], 'avatar.webp', { type: 'image/webp' });
 
     const { error: uploadError } = await supabase.storage.from('avatars').upload(path, file, { upsert: true });
     if (uploadError) { toast.error('Upload failed'); setUploading(false); return; }
@@ -115,7 +126,7 @@ export default function ProfilePage() {
               ) : (
                 <Camera className="w-5 h-5" />
               )}
-              <input type="file" accept="image/*" className="hidden" onChange={handleAvatarUpload} disabled={uploading} />
+              <input type="file" accept="image/*" className="hidden" onChange={handleAvatarSelect} disabled={uploading} />
             </label>
           </div>
           <p className="text-sm text-muted-foreground mt-2">{t('profile.changePhoto')}</p>
@@ -211,6 +222,15 @@ export default function ProfilePage() {
           Logout
         </button>
       </motion.div>
+
+      {/* Avatar Cropper Modal */}
+      {cropFile && (
+        <AvatarCropper
+          imageFile={cropFile}
+          onCropped={handleCroppedUpload}
+          onCancel={() => setCropFile(null)}
+        />
+      )}
     </div>
   );
 }
