@@ -16,7 +16,7 @@ export default defineConfig(({ mode }) => ({
     react(),
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["favicon.ico", "robots.txt", "placeholder.svg"],
+      includeAssets: ["favicon.png", "robots.txt", "placeholder.svg"],
       manifest: {
         name: "Sami Market",
         short_name: "Sami Market",
