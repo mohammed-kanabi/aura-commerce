@@ -26,25 +26,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
 
-  // Check admin role from user_roles table
-  const checkAdminRole = async (userId: string) => {
-    const { data } = await supabase
-      .from('user_roles')
-      .select('role')
-      .eq('user_id', userId)
-      .eq('role', 'admin')
-      .maybeSingle();
-    setIsAdmin(!!data);
-  };
-
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       setSession(session);
       setUser(session?.user ?? null);
       setLoading(false);
-      if (session?.user) {
-        checkAdminRole(session.user.id);
-      } else {
+      if (!session?.user) {
         setIsAdmin(false);
       }
     });
@@ -53,13 +40,34 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setSession(session);
       setUser(session?.user ?? null);
       setLoading(false);
-      if (session?.user) {
-        checkAdminRole(session.user.id);
-      }
     });
 
     return () => subscription.unsubscribe();
   }, []);
+
+  // Check admin role separately — after user is set and session token is available
+  useEffect(() => {
+    if (!user) { setIsAdmin(false); return; }
+
+    // Use setTimeout to ensure the auth token is fully propagated to the client
+    const timer = setTimeout(async () => {
+      const { data, error } = await supabase
+        .from('user_roles')
+        .select('role')
+        .eq('user_id', user.id)
+        .eq('role', 'admin')
+        .maybeSingle();
+
+      if (error) {
+        console.warn('Admin check failed:', error.message);
+        setIsAdmin(false);
+      } else {
+        setIsAdmin(!!data);
+      }
+    }, 100);
+
+    return () => clearTimeout(timer);
+  }, [user]);
 
   const signOut = async () => {
     await supabase.auth.signOut();
