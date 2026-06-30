@@ -1,9 +1,10 @@
-import { motion } from 'framer-motion';
-import { Users, Phone, MapPin, Search, Package } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Users, Phone, MapPin, Search, Edit, X, Save, Shield } from 'lucide-react';
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { formatPrice } from '@/store/currency';
+import { toast } from 'sonner';
 
 interface CustomerProfile {
   id: string;
@@ -16,6 +17,12 @@ interface CustomerProfile {
   created_at: string;
 }
 
+interface UserRole {
+  id: string;
+  user_id: string;
+  role: 'admin' | 'moderator' | 'user';
+}
+
 const gradients = [
   'from-emerald-500 to-teal-600',
   'from-blue-500 to-indigo-600',
@@ -24,17 +31,14 @@ const gradients = [
   'from-rose-500 to-pink-600',
 ];
 
-const container = {
-  hidden: { opacity: 0 },
-  show: { opacity: 1, transition: { staggerChildren: 0.06 } },
-};
-const item = {
-  hidden: { opacity: 0, y: 20 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.4 } },
-};
-
 export default function AdminCustomers() {
   const [search, setSearch] = useState('');
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editName, setEditName] = useState('');
+  const [editPhone, setEditPhone] = useState('');
+  const [editCity, setEditCity] = useState('');
+  const [editRole, setEditRole] = useState<'user' | 'admin' | 'moderator'>('user');
+  const queryClient = useQueryClient();
 
   const { data: customers = [], isLoading } = useQuery({
     queryKey: ['admin-customers'],
@@ -48,7 +52,15 @@ export default function AdminCustomers() {
     },
   });
 
-  // Fetch orders for stats
+  const { data: roles = [] } = useQuery({
+    queryKey: ['admin-user-roles'],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('user_roles').select('*');
+      if (error) throw error;
+      return (data || []) as UserRole[];
+    },
+  });
+
   const { data: orders = [] } = useQuery({
     queryKey: ['admin-orders-for-customers'],
     queryFn: async () => {
@@ -58,135 +70,181 @@ export default function AdminCustomers() {
     },
   });
 
-  // Compute per-customer order stats
+  // Update profile mutation
+  const updateProfile = useMutation({
+    mutationFn: async ({ userId, full_name, phone, city }: { userId: string; full_name: string; phone: string; city: string }) => {
+      const { error } = await supabase.from('profiles').update({ full_name, phone, city }).eq('user_id', userId);
+      if (error) throw error;
+    },
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['admin-customers'] }); toast.success('Customer updated'); },
+    onError: (e: any) => toast.error(e.message),
+  });
+
+  // Update role mutation
+  const updateRole = useMutation({
+    mutationFn: async ({ userId, role }: { userId: string; role: string }) => {
+      // Delete existing role
+      await supabase.from('user_roles').delete().eq('user_id', userId);
+      // Insert new role if not 'user' (user is default, no entry needed)
+      if (role !== 'user') {
+        const { error } = await supabase.from('user_roles').insert({ user_id: userId, role });
+        if (error) throw error;
+      }
+    },
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['admin-user-roles'] }); toast.success('Role updated'); },
+    onError: (e: any) => toast.error(e.message),
+  });
+
+  const getUserRole = (userId: string): string => {
+    const r = roles.find(r => r.user_id === userId);
+    return r?.role || 'user';
+  };
+
+  const openEdit = (c: CustomerProfile) => {
+    setEditingId(c.user_id);
+    setEditName(c.full_name || '');
+    setEditPhone(c.phone || '');
+    setEditCity(c.city || '');
+    setEditRole(getUserRole(c.user_id) as any);
+  };
+
+  const saveEdit = (userId: string) => {
+    updateProfile.mutate({ userId, full_name: editName, phone: editPhone, city: editCity });
+    updateRole.mutate({ userId, role: editRole });
+    setEditingId(null);
+  };
+
   const customerStats = (userId: string) => {
     const userOrders = orders.filter(o => o.user_id === userId);
-    return {
-      orderCount: userOrders.length,
-      totalSpent: userOrders.reduce((s, o) => s + Number(o.total), 0),
-    };
+    return { orderCount: userOrders.length, totalSpent: userOrders.reduce((s, o) => s + Number(o.total), 0) };
   };
 
   const totalRevenue = orders.reduce((s, o) => s + Number(o.total), 0);
-
   const filtered = customers.filter(c => {
-    const name = (c.full_name || '').toLowerCase();
-    const phone = (c.phone || '').toLowerCase();
-    const city = (c.city || '').toLowerCase();
-    return name.includes(search.toLowerCase()) || phone.includes(search.toLowerCase()) || city.includes(search.toLowerCase());
+    const q = search.toLowerCase();
+    return (c.full_name || '').toLowerCase().includes(q) || (c.phone || '').toLowerCase().includes(q) || (c.city || '').toLowerCase().includes(q);
   });
 
-  const timeAgo = (dateStr: string) => {
-    const diff = Date.now() - new Date(dateStr).getTime();
-    const days = Math.floor(diff / 86400000);
-    if (days === 0) return 'Today';
-    if (days === 1) return 'Yesterday';
-    if (days < 30) return `${days} days ago`;
-    return `${Math.floor(days / 30)} months ago`;
-  };
-
   if (isLoading) {
-    return (
-      <div className="flex items-center justify-center py-20">
-        <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-      </div>
-    );
+    return <div className="flex items-center justify-center py-20"><div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" /></div>;
   }
 
   return (
-    <motion.div variants={container} initial="hidden" animate="show" className="space-y-6">
-      <motion.div variants={item} className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl md:text-3xl font-bold text-foreground">Customers</h1>
-          <p className="text-muted-foreground text-sm mt-0.5">{customers.length} registered customers</p>
-        </div>
-      </motion.div>
+    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold text-foreground">Customers</h1>
+        <p className="text-sm text-muted-foreground mt-0.5">{customers.length} registered</p>
+      </div>
 
-      <motion.div variants={item} className="relative">
-        <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+      {/* Search */}
+      <div className="relative">
+        <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
         <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search customers..."
-          className="w-full pl-12 pr-4 py-3 rounded-xl bg-card border border-border/60 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring shadow-sm" />
-      </motion.div>
+          className="w-full pl-11 pr-4 py-3 rounded-xl bg-card border border-border/50 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring" />
+      </div>
 
       {/* Stats */}
-      <motion.div variants={item} className="grid grid-cols-3 gap-4">
-        <div className="bg-card rounded-2xl border border-border/60 p-5 text-center">
-          <p className="text-2xl font-extrabold text-foreground">{customers.length}</p>
-          <p className="text-xs text-muted-foreground mt-0.5">Total Customers</p>
+      <div className="grid grid-cols-3 gap-3">
+        <div className="bg-card rounded-2xl border border-border/50 p-4 text-center">
+          <p className="text-xl font-bold text-foreground">{customers.length}</p>
+          <p className="text-[10px] text-muted-foreground">Customers</p>
         </div>
-        <div className="bg-card rounded-2xl border border-border/60 p-5 text-center">
-          <p className="text-2xl font-extrabold text-foreground">{orders.length}</p>
-          <p className="text-xs text-muted-foreground mt-0.5">Total Orders</p>
+        <div className="bg-card rounded-2xl border border-border/50 p-4 text-center">
+          <p className="text-xl font-bold text-foreground">{orders.length}</p>
+          <p className="text-[10px] text-muted-foreground">Orders</p>
         </div>
-        <div className="bg-card rounded-2xl border border-border/60 p-5 text-center">
-          <p className="text-2xl font-extrabold text-foreground">{formatPrice(totalRevenue)}</p>
-          <p className="text-xs text-muted-foreground mt-0.5">Total Revenue</p>
+        <div className="bg-card rounded-2xl border border-border/50 p-4 text-center">
+          <p className="text-xl font-bold text-foreground">{formatPrice(totalRevenue)}</p>
+          <p className="text-[10px] text-muted-foreground">Revenue</p>
         </div>
-      </motion.div>
+      </div>
 
-      {/* Table */}
-      <motion.div variants={item} className="bg-card rounded-2xl border border-border/60 overflow-hidden">
-        {filtered.length > 0 ? (
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead>
-                <tr className="border-b border-border/60 bg-secondary/30">
-                  <th className="text-left py-3 px-6 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Customer</th>
-                  <th className="text-left py-3 px-6 text-[11px] font-bold uppercase tracking-wider text-muted-foreground hidden md:table-cell">Phone</th>
-                  <th className="text-left py-3 px-6 text-[11px] font-bold uppercase tracking-wider text-muted-foreground hidden md:table-cell">City</th>
-                  <th className="text-left py-3 px-6 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Orders</th>
-                  <th className="text-left py-3 px-6 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Spent</th>
-                  <th className="text-left py-3 px-6 text-[11px] font-bold uppercase tracking-wider text-muted-foreground hidden lg:table-cell">Joined</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filtered.map((c, i) => {
-                  const stats = customerStats(c.user_id);
-                  return (
-                    <motion.tr
-                      key={c.id}
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      transition={{ delay: i * 0.03 }}
-                      className="border-b border-border/40 last:border-0 hover:bg-secondary/20 transition-colors"
-                    >
-                      <td className="py-3.5 px-6">
-                        <div className="flex items-center gap-3">
-                          {c.avatar_url ? (
-                            <img src={c.avatar_url} alt="" className="w-9 h-9 rounded-xl object-cover" />
-                          ) : (
-                            <div className={`w-9 h-9 rounded-xl bg-gradient-to-br ${gradients[i % gradients.length]} flex items-center justify-center text-white text-sm font-bold shadow-sm`}>
-                              {(c.full_name || '?').charAt(0)}
-                            </div>
-                          )}
-                          <div>
-                            <p className="text-sm font-semibold text-foreground">{c.full_name || 'No name'}</p>
-                            <p className="text-[10px] text-muted-foreground">{c.phone || '—'}</p>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="py-3.5 px-6 text-sm text-muted-foreground hidden md:table-cell">{c.phone || '—'}</td>
-                      <td className="py-3.5 px-6 hidden md:table-cell">
-                        <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-                          <MapPin className="w-3 h-3" /> {c.city || '—'}
-                        </span>
-                      </td>
-                      <td className="py-3.5 px-6 text-sm font-bold text-foreground">{stats.orderCount}</td>
-                      <td className="py-3.5 px-6 text-sm font-bold text-foreground">{formatPrice(stats.totalSpent)}</td>
-                      <td className="py-3.5 px-6 text-xs text-muted-foreground hidden lg:table-cell">{timeAgo(c.created_at)}</td>
-                    </motion.tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        ) : (
+      {/* Customer list */}
+      <div className="space-y-2.5">
+        {filtered.map((c, i) => {
+          const stats = customerStats(c.user_id);
+          const role = getUserRole(c.user_id);
+          const isEditing = editingId === c.user_id;
+
+          return (
+            <div key={c.id} className="bg-card rounded-2xl border border-border/40 overflow-hidden">
+              {/* Customer row */}
+              <div className="flex items-center gap-3 p-3.5">
+                {c.avatar_url ? (
+                  <img src={c.avatar_url} alt="" className="w-11 h-11 rounded-xl object-cover flex-shrink-0" />
+                ) : (
+                  <div className={`w-11 h-11 rounded-xl bg-gradient-to-br ${gradients[i % gradients.length]} flex items-center justify-center text-white text-sm font-bold flex-shrink-0`}>
+                    {(c.full_name || '?').charAt(0)}
+                  </div>
+                )}
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2">
+                    <p className="text-sm font-semibold text-foreground truncate">{c.full_name || 'No name'}</p>
+                    {role === 'admin' && <span className="px-1.5 py-0.5 rounded-md bg-accent/10 text-accent text-[9px] font-bold">ADMIN</span>}
+                    {role === 'moderator' && <span className="px-1.5 py-0.5 rounded-md bg-primary/10 text-primary text-[9px] font-bold">MOD</span>}
+                  </div>
+                  <p className="text-[11px] text-muted-foreground">{c.phone || c.city || '—'}</p>
+                </div>
+                <div className="text-end flex-shrink-0">
+                  <p className="text-xs font-bold text-foreground">{stats.orderCount} orders</p>
+                  <p className="text-[10px] text-muted-foreground">{formatPrice(stats.totalSpent)}</p>
+                </div>
+                <button onClick={() => isEditing ? setEditingId(null) : openEdit(c)}
+                  className="p-2 rounded-xl hover:bg-secondary transition-colors flex-shrink-0">
+                  {isEditing ? <X className="w-4 h-4 text-muted-foreground" /> : <Edit className="w-4 h-4 text-muted-foreground" />}
+                </button>
+              </div>
+
+              {/* Edit form */}
+              {isEditing && (
+                <motion.div initial={{ height: 0 }} animate={{ height: 'auto' }} className="overflow-hidden border-t border-border/40">
+                  <div className="p-4 bg-secondary/20 space-y-3">
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="text-[10px] font-semibold text-muted-foreground mb-1 block">Name</label>
+                        <input value={editName} onChange={e => setEditName(e.target.value)} placeholder="Full name"
+                          className="w-full px-3 py-2 rounded-xl bg-background border border-border/60 text-sm focus:outline-none focus:ring-2 focus:ring-ring" />
+                      </div>
+                      <div>
+                        <label className="text-[10px] font-semibold text-muted-foreground mb-1 block">Phone</label>
+                        <input value={editPhone} onChange={e => setEditPhone(e.target.value)} placeholder="Phone"
+                          className="w-full px-3 py-2 rounded-xl bg-background border border-border/60 text-sm focus:outline-none focus:ring-2 focus:ring-ring" />
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="text-[10px] font-semibold text-muted-foreground mb-1 block">City</label>
+                        <input value={editCity} onChange={e => setEditCity(e.target.value)} placeholder="City"
+                          className="w-full px-3 py-2 rounded-xl bg-background border border-border/60 text-sm focus:outline-none focus:ring-2 focus:ring-ring" />
+                      </div>
+                      <div>
+                        <label className="text-[10px] font-semibold text-muted-foreground mb-1 block flex items-center gap-1"><Shield className="w-3 h-3" /> Role</label>
+                        <select value={editRole} onChange={e => setEditRole(e.target.value as any)}
+                          className="w-full px-3 py-2 rounded-xl bg-background border border-border/60 text-sm focus:outline-none focus:ring-2 focus:ring-ring">
+                          <option value="user">User</option>
+                          <option value="moderator">Moderator</option>
+                          <option value="admin">Admin</option>
+                        </select>
+                      </div>
+                    </div>
+                    <button onClick={() => saveEdit(c.user_id)}
+                      className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl gradient-primary text-primary-foreground text-xs font-bold active:scale-95 transition-all">
+                      <Save className="w-3.5 h-3.5" /> Save Changes
+                    </button>
+                  </div>
+                </motion.div>
+              )}
+            </div>
+          );
+        })}
+
+        {filtered.length === 0 && (
           <div className="py-12 text-center">
             <Users className="w-8 h-8 text-muted-foreground/30 mx-auto mb-2" />
-            <p className="text-xs text-muted-foreground">No customers yet</p>
+            <p className="text-xs text-muted-foreground">No customers found</p>
           </div>
         )}
-      </motion.div>
+      </div>
     </motion.div>
   );
 }

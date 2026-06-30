@@ -45,28 +45,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => subscription.unsubscribe();
   }, []);
 
-  // Check admin role separately — after user is set and session token is available
+  // Check admin role after user is set
   useEffect(() => {
     if (!user) { setIsAdmin(false); return; }
 
-    // Use setTimeout to ensure the auth token is fully propagated to the client
-    const timer = setTimeout(async () => {
-      const { data, error } = await supabase
+    const checkAdmin = async () => {
+      const { data } = await supabase
         .from('user_roles')
         .select('role')
         .eq('user_id', user.id)
         .eq('role', 'admin')
         .maybeSingle();
+      setIsAdmin(!!data);
+    };
 
-      if (error) {
-        console.warn('Admin check failed:', error.message);
-        setIsAdmin(false);
-      } else {
-        setIsAdmin(!!data);
-      }
-    }, 100);
-
-    return () => clearTimeout(timer);
+    checkAdmin();
   }, [user]);
 
   const signOut = async () => {
