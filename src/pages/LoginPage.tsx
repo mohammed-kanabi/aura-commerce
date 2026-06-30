@@ -5,6 +5,7 @@ import logoImg from '@/assets/logo.png';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { authLimiter } from '@/lib/rateLimit';
 
 export default function LoginPage() {
   const [phone, setPhone] = useState('');
@@ -25,6 +26,11 @@ export default function LoginPage() {
   };
 
   const handleSendOtp = async () => {
+    if (!authLimiter.canProceed('otp-send')) {
+      const sec = Math.ceil(authLimiter.getRemainingTime('otp-send') / 1000);
+      toast.error(`Too many attempts. Try again in ${sec}s`);
+      return;
+    }
     if (!phone.trim()) { toast.error('Please enter your phone number'); return; }
     if (mode === 'signup' && !fullName.trim()) { toast.error('Please enter your name'); return; }
     setLoading(true);
@@ -166,6 +172,7 @@ export default function LoginPage() {
                 </svg>
                 Continue with Google
               </button>
+
             </div>
           )}
 

@@ -5,6 +5,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { toast } from 'sonner';
 import { Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 interface Profile {
   full_name: string;
@@ -15,7 +16,8 @@ interface Profile {
 }
 
 export default function ProfilePage() {
-  const { user } = useAuth();
+  const { t } = useTranslation();
+  const { user, signOut, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const [profile, setProfile] = useState<Profile>({ full_name: '', phone: '', avatar_url: '', address: '', city: '' });
   const [loading, setLoading] = useState(true);
@@ -23,9 +25,10 @@ export default function ProfilePage() {
   const [uploading, setUploading] = useState(false);
 
   useEffect(() => {
+    if (authLoading) return;
     if (!user) { navigate('/login'); return; }
     fetchProfile();
-  }, [user]);
+  }, [user, authLoading]);
 
   const fetchProfile = async () => {
     if (!user) return;
@@ -88,11 +91,11 @@ export default function ProfilePage() {
   return (
     <div className="px-5 py-6">
       <Link to="/" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground mb-5 transition-colors">
-        <ArrowLeft className="w-4 h-4" /> Back
+        <ArrowLeft className="w-4 h-4" /> {t('profile.back')}
       </Link>
 
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-        <h1 className="text-2xl font-bold text-foreground mb-6">My Profile</h1>
+        <h1 className="text-2xl font-bold text-foreground mb-6">{t('profile.title')}</h1>
 
         {/* Avatar */}
         <div className="flex flex-col items-center mb-6">
@@ -115,7 +118,7 @@ export default function ProfilePage() {
               <input type="file" accept="image/*" className="hidden" onChange={handleAvatarUpload} disabled={uploading} />
             </label>
           </div>
-          <p className="text-sm text-muted-foreground mt-2">Tap to change photo</p>
+          <p className="text-sm text-muted-foreground mt-2">{t('profile.changePhoto')}</p>
         </div>
 
         {/* Form */}
@@ -170,7 +173,29 @@ export default function ProfilePage() {
           >
             <Save className="w-5 h-5" /> {saving ? 'Saving...' : 'Save Profile'}
           </button>
+
+          {/* Support / Contact Admin */}
+          <Link
+            to="/support"
+            className="w-full flex items-center justify-center gap-2 py-3.5 mt-3 rounded-2xl bg-primary/10 text-primary font-semibold hover:bg-primary/15 active:scale-[0.97] transition-all"
+          >
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+            {t('support.title')}
+          </Link>
         </div>
+
+        {/* Logout */}
+        <button
+          onClick={async () => { await signOut(); navigate('/'); }}
+          className="w-full flex items-center justify-center gap-2 py-3.5 mt-4 rounded-2xl border border-destructive/30 text-destructive font-semibold hover:bg-destructive/5 active:scale-[0.97] transition-all"
+        >
+          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+          </svg>
+          Logout
+        </button>
       </motion.div>
     </div>
   );
