@@ -5,45 +5,48 @@ import { Outlet } from 'react-router-dom';
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useSiteSettings } from '@/store/siteSettings';
+import { useTranslation } from 'react-i18next';
 
-const navSections = [
+const navSections = (t: any) => [
   {
     label: 'Main',
     items: [
-      { to: '/admin', icon: LayoutDashboard, label: 'Dashboard', end: true },
-      { to: '/admin/products', icon: Package, label: 'Products' },
-      { to: '/admin/discounts', icon: Percent, label: 'Discounts' },
-      { to: '/admin/orders', icon: ShoppingBag, label: 'Orders' },
-      { to: '/admin/customers', icon: Users, label: 'Customers' },
+      { to: '/admin', icon: LayoutDashboard, label: t('admin.dashboard'), end: true },
+      { to: '/admin/products', icon: Package, label: t('admin.products') },
+      { to: '/admin/discounts', icon: Percent, label: t('admin.discounts') },
+      { to: '/admin/orders', icon: ShoppingBag, label: t('admin.orders') },
+      { to: '/admin/customers', icon: Users, label: t('admin.customers') },
     ],
   },
   {
     label: 'Content',
     items: [
-      { to: '/admin/categories', icon: Tag, label: 'Categories' },
-      { to: '/admin/custom-requests', icon: MessageSquare, label: 'Requests' },
-      { to: '/admin/feedback', icon: Star, label: 'Feedback' },
-      { to: '/admin/tickets', icon: LifeBuoy, label: 'Tickets' },
+      { to: '/admin/categories', icon: Tag, label: t('admin.categories') },
+      { to: '/admin/custom-requests', icon: MessageSquare, label: t('admin.tickets') },
+      { to: '/admin/feedback', icon: Star, label: t('admin.feedback') },
+      { to: '/admin/tickets', icon: LifeBuoy, label: t('admin.tickets') },
     ],
   },
   {
     label: 'System',
     items: [
-      { to: '/admin/wallet', icon: Wallet, label: 'Wallet' },
-      { to: '/admin/reminders', icon: Bell, label: 'Reminders' },
-      { to: '/admin/analytics', icon: BarChart3, label: 'Analytics' },
-      { to: '/admin/customize', icon: Palette, label: 'Customize' },
-      { to: '/admin/settings', icon: Settings, label: 'Settings' },
+      { to: '/admin/wallet', icon: Wallet, label: t('admin.wallet') },
+      { to: '/admin/reminders', icon: Bell, label: t('admin.reminders') },
+      { to: '/admin/analytics', icon: BarChart3, label: t('admin.analytics') },
+      { to: '/admin/customize', icon: Palette, label: t('admin.customize') },
+      { to: '/admin/settings', icon: Settings, label: t('admin.settings') },
     ],
   },
 ];
 
-const allItems = navSections.flatMap(s => s.items);
-
 export function AdminLayout() {
+  const { t } = useTranslation();
   const [collapsed, setCollapsed] = useState(false);
   const location = useLocation();
   const { settings: site } = useSiteSettings();
+
+  const sections = navSections(t);
+  const allItems = sections.flatMap(s => s.items);
 
   const isActive = (item: { to: string; end?: boolean }) => {
     if (item.end) return location.pathname === item.to;
@@ -81,7 +84,7 @@ export function AdminLayout() {
 
         {/* Nav */}
         <nav className="flex-1 overflow-y-auto py-5 px-3 space-y-6 scrollbar-none">
-          {navSections.map(section => (
+          {sections.map(section => (
             <div key={section.label}>
               {!collapsed && (
                 <p className="px-3 mb-2.5 text-[10px] font-bold uppercase tracking-[0.15em] text-muted-foreground/50">
@@ -124,7 +127,7 @@ export function AdminLayout() {
             className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-medium text-muted-foreground hover:bg-secondary/80 hover:text-foreground transition-all ${collapsed ? 'justify-center' : ''}`}
           >
             <Store className="w-[18px] h-[18px] shrink-0" />
-            {!collapsed && <span>Back to Store</span>}
+            {!collapsed && <span>{t('admin.backToStore')}</span>}
           </Link>
         </div>
       </motion.aside>

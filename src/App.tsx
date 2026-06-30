@@ -21,8 +21,9 @@ import FeedbackPage from "@/pages/FeedbackPage";
 import SupportPage from "@/pages/SupportPage";
 import NotFound from "./pages/NotFound";
 
-// Lazy load admin pages (only loaded when visiting /admin)
-const AdminLayout = lazy(() => import("@/layouts/AdminLayout").then(m => ({ default: m.AdminLayout })));
+import { AdminLayout } from "@/layouts/AdminLayout";
+
+// Lazy load admin child pages
 const AdminDashboard = lazy(() => import("@/pages/admin/AdminDashboard"));
 const AdminProducts = lazy(() => import("@/pages/admin/AdminProducts"));
 const AdminOrders = lazy(() => import("@/pages/admin/AdminOrders"));
@@ -90,22 +91,22 @@ const App = () => (
             {/* Auth - inside mobile frame but no navbar/bottom nav */}
             <Route path="/login" element={<LoginPage />} />
 
-            {/* Admin (lazy loaded) */}
-            <Route path="/admin" element={<Suspense fallback={<div className="flex items-center justify-center h-screen"><div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" /></div>}><AdminLayout /></Suspense>}>
-              <Route index element={<AdminDashboard />} />
-              <Route path="products" element={<AdminProducts />} />
-              <Route path="orders" element={<AdminOrders />} />
-              <Route path="customers" element={<AdminCustomers />} />
-              <Route path="categories" element={<AdminCategories />} />
-              <Route path="analytics" element={<AdminAnalytics />} />
-              <Route path="custom-requests" element={<AdminCustomRequests />} />
-              <Route path="feedback" element={<AdminFeedback />} />
-              <Route path="tickets" element={<AdminTickets />} />
-              <Route path="settings" element={<AdminSettings />} />
-              <Route path="customize" element={<AdminCustomize />} />
-              <Route path="wallet" element={<AdminWallet />} />
-              <Route path="discounts" element={<AdminDiscounts />} />
-              <Route path="reminders" element={<AdminReminders />} />
+            {/* Admin */}
+            <Route path="/admin" element={<AdminLayout />}>
+              <Route index element={<Suspense fallback={<div className="flex items-center justify-center py-20"><div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" /></div>}><AdminDashboard /></Suspense>} />
+              <Route path="products" element={<Suspense fallback=""><AdminProducts /></Suspense>} />
+              <Route path="orders" element={<Suspense fallback=""><AdminOrders /></Suspense>} />
+              <Route path="customers" element={<Suspense fallback=""><AdminCustomers /></Suspense>} />
+              <Route path="categories" element={<Suspense fallback=""><AdminCategories /></Suspense>} />
+              <Route path="analytics" element={<Suspense fallback=""><AdminAnalytics /></Suspense>} />
+              <Route path="custom-requests" element={<Suspense fallback=""><AdminCustomRequests /></Suspense>} />
+              <Route path="feedback" element={<Suspense fallback=""><AdminFeedback /></Suspense>} />
+              <Route path="tickets" element={<Suspense fallback=""><AdminTickets /></Suspense>} />
+              <Route path="settings" element={<Suspense fallback=""><AdminSettings /></Suspense>} />
+              <Route path="customize" element={<Suspense fallback=""><AdminCustomize /></Suspense>} />
+              <Route path="wallet" element={<Suspense fallback=""><AdminWallet /></Suspense>} />
+              <Route path="discounts" element={<Suspense fallback=""><AdminDiscounts /></Suspense>} />
+              <Route path="reminders" element={<Suspense fallback=""><AdminReminders /></Suspense>} />
             </Route>
 
             <Route path="*" element={<NotFound />} />

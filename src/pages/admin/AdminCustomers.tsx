@@ -1,5 +1,5 @@
 import { motion, AnimatePresence } from 'framer-motion';
-import { Users, Phone, MapPin, Search, Edit, X, Save, Shield } from 'lucide-react';
+import { Users, Phone, MapPin, Search, Edit, X, Save, Shield, Ban, Trash2, UserCheck } from 'lucide-react';
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -14,6 +14,7 @@ interface CustomerProfile {
   city: string | null;
   address: string | null;
   avatar_url: string | null;
+  banned: boolean;
   created_at: string;
 }
 
@@ -90,15 +91,35 @@ export default function AdminCustomers() {
   // Update role mutation
   const updateRole = useMutation({
     mutationFn: async ({ userId, role }: { userId: string; role: string }) => {
-      // Delete existing role
       await supabase.from('user_roles').delete().eq('user_id', userId);
-      // Insert new role if not 'user' (user is default, no entry needed)
       if (role !== 'user') {
         const { error } = await supabase.from('user_roles').insert({ user_id: userId, role });
         if (error) throw error;
       }
     },
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['admin-user-roles'] }); toast.success('Role updated'); },
+    onError: (e: any) => toast.error(e.message),
+  });
+
+  // Ban/unban user
+  const toggleBan = useMutation({
+    mutationFn: async ({ userId, banned }: { userId: string; banned: boolean }) => {
+      const { error } = await supabase.from('profiles').update({ banned }).eq('user_id', userId);
+      if (error) throw error;
+    },
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['admin-customers'] }); toast.success('User updated'); },
+    onError: (e: any) => toast.error(e.message),
+  });
+
+  // Delete user (removes profile — auth user remains but can't access data)
+  const deleteUser = useMutation({
+    mutationFn: async (userId: string) => {
+      await supabase.from('user_roles').delete().eq('user_id', userId);
+      await supabase.from('orders').delete().eq('user_id', userId);
+      const { error } = await supabase.from('profiles').delete().eq('user_id', userId);
+      if (error) throw error;
+    },
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['admin-customers'] }); toast.success('User deleted'); },
     onError: (e: any) => toast.error(e.message),
   });
 
@@ -234,6 +255,7 @@ export default function AdminCustomers() {
                   <div className="flex items-center gap-2">
                     <p className="text-sm font-semibold text-foreground truncate">{c.full_name || 'No name'}</p>
                     {role === 'admin' && <span className="px-1.5 py-0.5 rounded-md bg-accent/10 text-accent text-[9px] font-bold">ADMIN</span>}
+                    {c.banned && <span className="px-1.5 py-0.5 rounded-md bg-destructive/10 text-destructive text-[9px] font-bold">BANNED</span>}
                   </div>
                   <p className="text-[11px] text-muted-foreground">{c.phone || c.city || '—'}</p>
                 </div>
@@ -244,6 +266,16 @@ export default function AdminCustomers() {
                 <button onClick={() => isEditing ? setEditingId(null) : openEdit(c)}
                   className="p-2 rounded-xl hover:bg-secondary transition-colors flex-shrink-0">
                   {isEditing ? <X className="w-4 h-4 text-muted-foreground" /> : <Edit className="w-4 h-4 text-muted-foreground" />}
+                </button>
+                <button onClick={() => toggleBan.mutate({ userId: c.user_id, banned: !c.banned })}
+                  className={`p-2 rounded-xl transition-colors flex-shrink-0 ${c.banned ? 'hover:bg-success/10 text-success' : 'hover:bg-warning/10 text-warning'}`}
+                  title={c.banned ? 'Unban user' : 'Ban user'}>
+                  {c.banned ? <UserCheck className="w-4 h-4" /> : <Ban className="w-4 h-4" />}
+                </button>
+                <button onClick={() => { if (confirm('Delete this user permanently?')) deleteUser.mutate(c.user_id); }}
+                  className="p-2 rounded-xl hover:bg-destructive/10 text-destructive transition-colors flex-shrink-0"
+                  title="Delete user">
+                  <Trash2 className="w-4 h-4" />
                 </button>
               </div>
 
