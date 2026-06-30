@@ -37,7 +37,14 @@ export default function AdminCustomers() {
   const [editName, setEditName] = useState('');
   const [editPhone, setEditPhone] = useState('');
   const [editCity, setEditCity] = useState('');
-  const [editRole, setEditRole] = useState<'user' | 'admin' | 'moderator'>('user');
+  const [editRole, setEditRole] = useState<'user' | 'admin'>('user');
+  const [showCreate, setShowCreate] = useState(false);
+  const [newName, setNewName] = useState('');
+  const [newPhone, setNewPhone] = useState('');
+  const [newEmail, setNewEmail] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [newRole, setNewRole] = useState<'user' | 'admin'>('user');
+  const [creating, setCreating] = useState(false);
   const queryClient = useQueryClient();
 
   const { data: customers = [], isLoading } = useQuery({
@@ -114,6 +121,46 @@ export default function AdminCustomers() {
     setEditingId(null);
   };
 
+  const createUser = async () => {
+    if (!newEmail.trim() && !newPhone.trim()) { toast.error('Enter email or phone'); return; }
+    if (!newPassword.trim() || newPassword.length < 6) { toast.error('Password must be 6+ characters'); return; }
+    setCreating(true);
+
+    let email = newEmail.trim();
+    // If phone-only, create pseudo-email
+    if (!email && newPhone.trim()) {
+      let formatted = newPhone.trim().replace(/\s/g, '');
+      if (formatted.startsWith('0')) formatted = '964' + formatted.slice(1);
+      else if (formatted.startsWith('+')) formatted = formatted.slice(1);
+      email = `${formatted}@phone.samimarket.app`;
+    }
+
+    // Use Supabase auth admin API via service role isn't available from client
+    // Instead, sign up normally
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password: newPassword.trim(),
+      options: { data: { full_name: newName.trim(), phone: newPhone.trim() } },
+    });
+
+    if (error) {
+      toast.error(error.message);
+      setCreating(false);
+      return;
+    }
+
+    // If admin role selected, add it
+    if (data.user && newRole === 'admin') {
+      await supabase.from('user_roles').insert({ user_id: data.user.id, role: 'admin' });
+    }
+
+    setCreating(false);
+    setShowCreate(false);
+    setNewName(''); setNewPhone(''); setNewEmail(''); setNewPassword(''); setNewRole('user');
+    queryClient.invalidateQueries({ queryKey: ['admin-customers'] });
+    toast.success('User created!');
+  };
+
   const customerStats = (userId: string) => {
     const userOrders = orders.filter(o => o.user_id === userId);
     return { orderCount: userOrders.length, totalSpent: userOrders.reduce((s, o) => s + Number(o.total), 0) };
@@ -131,9 +178,15 @@ export default function AdminCustomers() {
 
   return (
     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-foreground">Customers</h1>
-        <p className="text-sm text-muted-foreground mt-0.5">{customers.length} registered</p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-foreground">Customers</h1>
+          <p className="text-sm text-muted-foreground mt-0.5">{customers.length} registered</p>
+        </div>
+        <button onClick={() => setShowCreate(true)}
+          className="flex items-center gap-2 px-4 py-2.5 rounded-xl gradient-primary text-primary-foreground text-xs font-bold active:scale-95 transition-all">
+          <Users className="w-3.5 h-3.5" /> Create User
+        </button>
       </div>
 
       {/* Search */}
@@ -181,7 +234,6 @@ export default function AdminCustomers() {
                   <div className="flex items-center gap-2">
                     <p className="text-sm font-semibold text-foreground truncate">{c.full_name || 'No name'}</p>
                     {role === 'admin' && <span className="px-1.5 py-0.5 rounded-md bg-accent/10 text-accent text-[9px] font-bold">ADMIN</span>}
-                    {role === 'moderator' && <span className="px-1.5 py-0.5 rounded-md bg-primary/10 text-primary text-[9px] font-bold">MOD</span>}
                   </div>
                   <p className="text-[11px] text-muted-foreground">{c.phone || c.city || '—'}</p>
                 </div>
@@ -222,7 +274,6 @@ export default function AdminCustomers() {
                         <select value={editRole} onChange={e => setEditRole(e.target.value as any)}
                           className="w-full px-3 py-2 rounded-xl bg-background border border-border/60 text-sm focus:outline-none focus:ring-2 focus:ring-ring">
                           <option value="user">User</option>
-                          <option value="moderator">Moderator</option>
                           <option value="admin">Admin</option>
                         </select>
                       </div>
@@ -245,6 +296,57 @@ export default function AdminCustomers() {
           </div>
         )}
       </div>
+
+      {/* Create User Modal */}
+      <AnimatePresence>
+        {showCreate && (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-foreground/40 backdrop-blur-md"
+            onClick={() => setShowCreate(false)}>
+            <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }}
+              onClick={e => e.stopPropagation()} className="bg-card rounded-2xl border border-border/60 p-5 w-full max-w-sm shadow-2xl">
+              <div className="flex items-center justify-between mb-5">
+                <h2 className="text-lg font-bold text-foreground">Create User</h2>
+                <button onClick={() => setShowCreate(false)} className="p-2 rounded-lg hover:bg-secondary"><X className="w-4 h-4 text-muted-foreground" /></button>
+              </div>
+              <div className="space-y-3">
+                <div>
+                  <label className="text-[10px] font-semibold text-muted-foreground mb-1 block">Full Name</label>
+                  <input value={newName} onChange={e => setNewName(e.target.value)} placeholder="Customer name"
+                    className="w-full px-3 py-2.5 rounded-xl bg-background border border-border/60 text-sm focus:outline-none focus:ring-2 focus:ring-ring" />
+                </div>
+                <div>
+                  <label className="text-[10px] font-semibold text-muted-foreground mb-1 block">Email (or leave empty for phone)</label>
+                  <input value={newEmail} onChange={e => setNewEmail(e.target.value)} placeholder="user@email.com" type="email"
+                    className="w-full px-3 py-2.5 rounded-xl bg-background border border-border/60 text-sm focus:outline-none focus:ring-2 focus:ring-ring" />
+                </div>
+                <div>
+                  <label className="text-[10px] font-semibold text-muted-foreground mb-1 block">Phone Number</label>
+                  <input value={newPhone} onChange={e => setNewPhone(e.target.value)} placeholder="07XX XXX XXXX"
+                    className="w-full px-3 py-2.5 rounded-xl bg-background border border-border/60 text-sm focus:outline-none focus:ring-2 focus:ring-ring" />
+                </div>
+                <div>
+                  <label className="text-[10px] font-semibold text-muted-foreground mb-1 block">Password</label>
+                  <input value={newPassword} onChange={e => setNewPassword(e.target.value)} placeholder="Min 6 characters" type="password"
+                    className="w-full px-3 py-2.5 rounded-xl bg-background border border-border/60 text-sm focus:outline-none focus:ring-2 focus:ring-ring" />
+                </div>
+                <div>
+                  <label className="text-[10px] font-semibold text-muted-foreground mb-1 block flex items-center gap-1"><Shield className="w-3 h-3" /> Role</label>
+                  <select value={newRole} onChange={e => setNewRole(e.target.value as any)}
+                    className="w-full px-3 py-2.5 rounded-xl bg-background border border-border/60 text-sm focus:outline-none focus:ring-2 focus:ring-ring">
+                    <option value="user">User</option>
+                    <option value="admin">Admin</option>
+                  </select>
+                </div>
+                <button onClick={createUser} disabled={creating}
+                  className="w-full flex items-center justify-center gap-2 py-3 rounded-xl gradient-primary text-primary-foreground text-sm font-bold active:scale-95 transition-all disabled:opacity-50">
+                  <Save className="w-4 h-4" /> {creating ? 'Creating...' : 'Create User'}
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </motion.div>
   );
 }
