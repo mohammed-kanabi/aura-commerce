@@ -8,6 +8,7 @@ import { MobileLayout } from "@/layouts/MobileLayout";
 import { LanguagePicker } from "@/components/LanguagePicker";
 import { lazy, Suspense, useEffect } from "react";
 import { useThemeStore, applyTheme } from "@/store/theme";
+import { useGlobalTheme } from "@/hooks/useGlobalTheme";
 import HomePage from "@/pages/HomePage";
 import ProductsPage from "@/pages/ProductsPage";
 import ProductDetailPage from "@/pages/ProductDetailPage";
@@ -53,8 +54,11 @@ const queryClient = new QueryClient({
 import { useNightlyReminder } from "@/hooks/useReminder";
 
 function ThemeApplier() {
+  // Local theme as fallback
   const theme = useThemeStore(s => s.theme);
   useEffect(() => { applyTheme(theme); }, [theme]);
+  // Global theme from Supabase (overrides local, syncs across all users)
+  useGlobalTheme();
   return null;
 }
 

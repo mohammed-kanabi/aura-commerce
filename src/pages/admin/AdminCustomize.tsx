@@ -2,6 +2,7 @@ import { useState, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Palette, RotateCcw, Check, Paintbrush, Eye, Settings, Upload, Store, Phone, Mail, MapPin, MessageCircle, FileText, Truck } from 'lucide-react';
 import { useThemeStore, themePresets, applyTheme, type ThemeColors } from '@/store/theme';
+import { useUpdateGlobalTheme } from '@/hooks/useGlobalTheme';
 import { useSiteSettings, type SiteSettings } from '@/store/siteSettings';
 import { toast } from 'sonner';
 import logoImg from '@/assets/logo.png';
@@ -101,6 +102,7 @@ function SettingInput({ label, value, onChange, icon: Icon, placeholder, type = 
 
 export default function AdminCustomize() {
   const { theme, presetName, setTheme, setPreset, resetTheme } = useThemeStore();
+  const updateGlobalTheme = useUpdateGlobalTheme();
   const { settings, updateSettings, resetSettings } = useSiteSettings();
   const [localTheme, setLocalTheme] = useState<ThemeColors>(theme);
   const [activePreset, setActivePreset] = useState(presetName);
@@ -142,7 +144,9 @@ export default function AdminCustomize() {
     if (activeTab === 'theme') {
       setTheme(localTheme, activePreset);
       applyTheme(localTheme);
-      toast.success('Theme saved!');
+      // Save globally to Supabase — all users will see the change in realtime
+      updateGlobalTheme.mutate({ primary: localTheme.primary, accent: localTheme.accent, preset: activePreset });
+      toast.success('Theme saved for all users!');
     } else {
       updateSettings(localSettings);
       toast.success('Site settings saved!');
@@ -155,6 +159,7 @@ export default function AdminCustomize() {
       setLocalTheme(themePresets['Fresh Green']);
       setActivePreset('Fresh Green');
       applyTheme(themePresets['Fresh Green']);
+      updateGlobalTheme.mutate({ primary: '142 60% 38%', accent: '34 90% 55%', preset: 'Fresh Green' });
       toast.success('Theme reset to default');
     } else {
       resetSettings();
