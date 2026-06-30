@@ -6,8 +6,10 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { authLimiter } from '@/lib/rateLimit';
+import { useTranslation } from 'react-i18next';
 
 export default function LoginPage() {
+  const { t } = useTranslation();
   const [phone, setPhone] = useState('');
   const [otp, setOtp] = useState('');
   const [fullName, setFullName] = useState('');
@@ -81,12 +83,12 @@ export default function LoginPage() {
           className="w-full max-w-sm"
         >
         <Link to="/" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground mb-6 transition-colors">
-          <ArrowRight className="w-4 h-4 rotate-180" /> Back to Home
+          <ArrowRight className="w-4 h-4 rotate-180" /> {t('profile.back')}
         </Link>
         <Link to="/" className="text-center mb-8 block">
           <img src={logoImg} alt="Sami Market" className="w-20 h-20 mx-auto mb-3 object-contain" />
           <h1 className="text-3xl font-bold text-foreground">Sami Market</h1>
-          <p className="text-muted-foreground mt-1 text-sm">Fresh groceries, delivered to you</p>
+          <p className="text-muted-foreground mt-1 text-sm">{t('home.tagline')}</p>
         </Link>
 
         {/* Mode Toggle */}
@@ -97,7 +99,7 @@ export default function LoginPage() {
               mode === 'login' ? 'bg-primary text-primary-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
             }`}
           >
-            <LogIn className="w-4 h-4" /> Sign In
+            <LogIn className="w-4 h-4" /> {t('auth.signIn')}
           </button>
           <button
             onClick={() => { setMode('signup'); setStep('phone'); setOtp(''); }}
@@ -105,7 +107,7 @@ export default function LoginPage() {
               mode === 'signup' ? 'bg-primary text-primary-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
             }`}
           >
-            <UserPlus className="w-4 h-4" /> Sign Up
+            <UserPlus className="w-4 h-4" /> {t('auth.signUp')}
           </button>
         </div>
 
@@ -113,26 +115,26 @@ export default function LoginPage() {
           {step === 'phone' && (
             <div className="space-y-4">
               <h2 className="text-xl font-bold text-card-foreground mb-1">
-                {mode === 'signup' ? 'Create Account' : 'Sign In'}
+                {mode === 'signup' ? t('auth.createAccount') : t('auth.signIn')}
               </h2>
               <p className="text-sm text-muted-foreground mb-4">
-                {mode === 'signup' ? 'Enter your name and phone number' : 'Enter your phone number to sign in'}
+                {mode === 'signup' ? t('auth.enterNamePhone') : t('auth.enterPhone')}
               </p>
 
               {mode === 'signup' && (
                 <div>
-                  <label className="text-sm font-medium text-foreground mb-1.5 block">Full Name</label>
+                  <label className="text-sm font-medium text-foreground mb-1.5 block">{t('auth.fullName')}</label>
                   <input
                     value={fullName}
                     onChange={e => setFullName(e.target.value)}
-                    placeholder="Your full name"
+                    placeholder={t('auth.fullName')}
                     type="text"
                     className="w-full px-4 py-3.5 rounded-2xl bg-background border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring text-lg"
                   />
                 </div>
               )}
               <div>
-                <label className="text-sm font-medium text-foreground mb-1.5 block">Phone Number</label>
+                <label className="text-sm font-medium text-foreground mb-1.5 block">{t('auth.phone')}</label>
                 <div className="relative">
                   <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
                   <input
@@ -149,13 +151,13 @@ export default function LoginPage() {
                 disabled={loading}
                 className="w-full flex items-center justify-center gap-2 py-4 rounded-2xl gradient-primary text-primary-foreground font-semibold text-lg hover:opacity-90 transition-opacity disabled:opacity-50"
               >
-                {loading ? 'Sending...' : 'Continue'} <ArrowRight className="w-5 h-5" />
+                {loading ? t('common.loading') : t('auth.continue')} <ArrowRight className="w-5 h-5" />
               </button>
 
               {/* Divider */}
               <div className="flex items-center gap-3 pt-2">
                 <div className="flex-1 h-px bg-border" />
-                <span className="text-xs text-muted-foreground">or</span>
+                <span className="text-xs text-muted-foreground">{t('auth.or')}</span>
                 <div className="flex-1 h-px bg-border" />
               </div>
 
@@ -170,7 +172,7 @@ export default function LoginPage() {
                   <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
                   <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
                 </svg>
-                Continue with Google
+                {t('auth.continueGoogle')}
               </button>
 
             </div>
@@ -178,10 +180,10 @@ export default function LoginPage() {
 
           {step === 'otp' && (
             <div className="space-y-4">
-              <h2 className="text-xl font-bold text-card-foreground mb-1">Verify Code</h2>
-              <p className="text-sm text-muted-foreground mb-4">We sent a code to {phone}</p>
+              <h2 className="text-xl font-bold text-card-foreground mb-1">{t('auth.verifyCode')}</h2>
+              <p className="text-sm text-muted-foreground mb-4">{t('auth.codeSent')} {phone}</p>
               <div>
-                <label className="text-sm font-medium text-foreground mb-1.5 block">Verification Code</label>
+                <label className="text-sm font-medium text-foreground mb-1.5 block">{t('auth.verificationCode')}</label>
                 <input
                   value={otp}
                   onChange={e => setOtp(e.target.value)}
@@ -196,20 +198,20 @@ export default function LoginPage() {
                 disabled={loading}
                 className="w-full flex items-center justify-center gap-2 py-4 rounded-2xl gradient-primary text-primary-foreground font-semibold text-lg hover:opacity-90 transition-opacity disabled:opacity-50"
               >
-                {loading ? 'Verifying...' : 'Verify & Sign In'}
+                {loading ? t('common.loading') : t('auth.verifySignIn')}
               </button>
               <button
                 onClick={() => { setStep('phone'); setOtp(''); }}
                 className="w-full py-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
               >
-                Change phone number
+                {t('auth.changePhone')}
               </button>
             </div>
           )}
 
           <div className="flex items-center gap-2 mt-5 text-xs text-muted-foreground">
             <ShieldCheck className="w-4 h-4" />
-            <span>Your information is secure and private</span>
+            <span>{t('auth.secureInfo')}</span>
           </div>
         </div>
       </motion.div>
