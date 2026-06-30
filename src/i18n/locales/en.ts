@@ -99,6 +99,8 @@ const en = {
     secureInfo: 'Your information is secure and private',
     welcomeBack: 'Welcome back!',
     accountCreated: 'Account created!',
+    alreadyRegistered: 'This phone number is already registered. Try signing in.',
+    invalidCredentials: 'Invalid phone number or not registered. Try signing up.',
   },
   profile: {
     title: 'My Profile',

@@ -99,6 +99,8 @@ const ku = {
     secureInfo: 'زانیارییەکانت پارێزراو و تایبەتن',
     welcomeBack: 'بەخێربێیتەوە!',
     accountCreated: 'هەژمار دروست کرا!',
+    alreadyRegistered: 'ئەم ژمارەیە پێشتر تۆمار کراوە. بچۆ ژوورەوە.',
+    invalidCredentials: 'ژمارە هەڵەیە یان تۆمار نەکراوە. تۆمار بکە.',
   },
   profile: {
     title: 'پرۆفایلەکەم',

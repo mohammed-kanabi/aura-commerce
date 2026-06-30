@@ -99,6 +99,8 @@ const ar = {
     secureInfo: 'معلوماتك آمنة وخاصة',
     welcomeBack: 'مرحباً بعودتك!',
     accountCreated: 'تم إنشاء الحساب!',
+    alreadyRegistered: 'هذا الرقم مسجل مسبقاً. جرّب تسجيل الدخول.',
+    invalidCredentials: 'الرقم خاطئ أو غير مسجل. جرّب إنشاء حساب.',
   },
   profile: {
     title: 'حسابي',

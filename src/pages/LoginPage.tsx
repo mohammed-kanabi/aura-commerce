@@ -62,40 +62,57 @@ export default function LoginPage() {
     }
   };
 
-  // Phone OTP
-  const handleSendOtp = async () => {
-    if (!authLimiter.canProceed('otp-send')) {
-      const sec = Math.ceil(authLimiter.getRemainingTime('otp-send') / 1000);
+  // Phone auth — no OTP, direct signup/login using phone as identifier
+  const handlePhoneAuth = async () => {
+    if (!authLimiter.canProceed('phone-auth')) {
+      const sec = Math.ceil(authLimiter.getRemainingTime('phone-auth') / 1000);
       toast.error(`Too many attempts. Try again in ${sec}s`);
       return;
     }
     if (!phone.trim()) { toast.error(t('auth.phone')); return; }
     if (mode === 'signup' && !fullName.trim()) { toast.error(t('auth.fullName')); return; }
     setLoading(true);
-    let formattedPhone = phone.trim();
-    if (formattedPhone.startsWith('0')) formattedPhone = '+964' + formattedPhone.slice(1);
-    else if (!formattedPhone.startsWith('+')) formattedPhone = '+964' + formattedPhone;
 
-    const { error } = await supabase.auth.signInWithOtp({
-      phone: formattedPhone,
-      options: mode === 'signup' ? { data: { full_name: fullName.trim() } } : undefined,
-    });
-    setLoading(false);
-    if (error) { toast.error(error.message); }
-    else { setStep('otp'); toast.success(t('auth.codeSentSuccess')); }
-  };
+    // Format phone number
+    let formattedPhone = phone.trim().replace(/\s/g, '');
+    if (formattedPhone.startsWith('0')) formattedPhone = '964' + formattedPhone.slice(1);
+    else if (formattedPhone.startsWith('+964')) formattedPhone = formattedPhone.slice(1);
+    else if (formattedPhone.startsWith('+')) formattedPhone = formattedPhone.slice(1);
 
-  const handleVerifyOtp = async () => {
-    if (!otp.trim()) { toast.error(t('auth.verificationCode')); return; }
-    setLoading(true);
-    let formattedPhone = phone.trim();
-    if (formattedPhone.startsWith('0')) formattedPhone = '+964' + formattedPhone.slice(1);
-    else if (!formattedPhone.startsWith('+')) formattedPhone = '+964' + formattedPhone;
+    // Use phone as email identity: 9647xxxxxxxxx@phone.samimarket.app
+    const phoneEmail = `${formattedPhone}@phone.samimarket.app`;
+    const phonePassword = `sami_${formattedPhone}_phone`;
 
-    const { error } = await supabase.auth.verifyOtp({ phone: formattedPhone, token: otp.trim(), type: 'sms' });
-    setLoading(false);
-    if (error) { toast.error(error.message); }
-    else { toast.success(t('auth.welcomeBack')); navigate('/'); }
+    if (mode === 'signup') {
+      const { error } = await supabase.auth.signUp({
+        email: phoneEmail,
+        password: phonePassword,
+        options: { data: { full_name: fullName.trim(), phone: phone.trim() } },
+      });
+      setLoading(false);
+      if (error) {
+        if (error.message.includes('already registered')) {
+          toast.error(t('auth.alreadyRegistered'));
+        } else {
+          toast.error(error.message);
+        }
+      } else {
+        toast.success(t('auth.accountCreated'));
+        navigate('/');
+      }
+    } else {
+      const { error } = await supabase.auth.signInWithPassword({
+        email: phoneEmail,
+        password: phonePassword,
+      });
+      setLoading(false);
+      if (error) {
+        toast.error(t('auth.invalidCredentials'));
+      } else {
+        toast.success(t('auth.welcomeBack'));
+        navigate('/');
+      }
+    }
   };
 
   return (
@@ -184,7 +201,7 @@ export default function LoginPage() {
 
               {/* Submit button */}
               <button
-                onClick={authMethod === 'phone' ? handleSendOtp : handleEmailAuth}
+                onClick={authMethod === 'phone' ? handlePhoneAuth : handleEmailAuth}
                 disabled={loading}
                 className="w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl gradient-primary text-primary-foreground font-semibold active:scale-[0.97] transition-all disabled:opacity-50 shadow-md shadow-primary/20"
               >
@@ -212,26 +229,6 @@ export default function LoginPage() {
             </div>
           )}
 
-          {/* OTP verification step */}
-          {step === 'otp' && (
-            <div className="space-y-4">
-              <h2 className="text-lg font-bold text-foreground mb-1">{t('auth.verifyCode')}</h2>
-              <p className="text-sm text-muted-foreground mb-3">{t('auth.codeSent')} {phone}</p>
-              <div>
-                <label className="text-xs font-semibold text-foreground mb-1.5 block">{t('auth.verificationCode')}</label>
-                <input value={otp} onChange={e => setOtp(e.target.value)} placeholder="123456" type="text" maxLength={6}
-                  className="w-full px-4 py-3 rounded-2xl bg-background border border-border/60 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring text-center tracking-[0.4em] font-mono" />
-              </div>
-              <button onClick={handleVerifyOtp} disabled={loading}
-                className="w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl gradient-primary text-primary-foreground font-semibold active:scale-[0.97] transition-all disabled:opacity-50 shadow-md shadow-primary/20">
-                {loading ? t('common.loading') : t('auth.verifySignIn')}
-              </button>
-              <button onClick={() => { setStep('form'); setOtp(''); }}
-                className="w-full py-2 text-xs text-muted-foreground hover:text-foreground transition-colors">
-                {t('auth.changePhone')}
-              </button>
-            </div>
-          )}
 
           <div className="flex items-center gap-2 mt-4 text-[11px] text-muted-foreground">
             <ShieldCheck className="w-3.5 h-3.5" />

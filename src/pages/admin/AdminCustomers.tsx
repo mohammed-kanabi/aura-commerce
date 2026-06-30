@@ -161,6 +161,7 @@ export default function AdminCustomers() {
                           )}
                           <div>
                             <p className="text-sm font-semibold text-foreground">{c.full_name || 'No name'}</p>
+                            <p className="text-[10px] text-muted-foreground">{c.phone || '—'}</p>
                           </div>
                         </div>
                       </td>
