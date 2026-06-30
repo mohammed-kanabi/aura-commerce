@@ -114,11 +114,6 @@ html.dark {
   img {
     -webkit-user-drag: none;
     user-drag: none;
-    pointer-events: none;
-  }
-  /* Allow pointer events on clickable images (inside links/buttons) */
-  a img, button img {
-    pointer-events: auto;
   }
   /* Kufi font for Arabic and Kurdish */
   html[lang="ar"],

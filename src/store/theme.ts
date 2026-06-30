@@ -80,8 +80,7 @@ export const useThemeStore = create<ThemeStore>()(
   )
 );
 
-// Apply theme to CSS variables — only overrides primary/accent colors.
-// Uses a style element instead of inline styles so .dark !important can override.
+// Apply theme to CSS variables — overrides primary/accent in both light and dark mode.
 export function applyTheme(theme: ThemeColors) {
   let style = document.getElementById('sami-theme-vars') as HTMLStyleElement | null;
   if (!style) {
@@ -90,11 +89,11 @@ export function applyTheme(theme: ThemeColors) {
     document.head.appendChild(style);
   }
   style.textContent = `
-    :root {
-      --primary: ${theme.primary};
-      --ring: ${theme.primary};
-      --accent: ${theme.accent};
-      --sidebar-primary: ${theme.primary};
+    :root, html.dark {
+      --primary: ${theme.primary} !important;
+      --ring: ${theme.primary} !important;
+      --accent: ${theme.accent} !important;
+      --sidebar-primary: ${theme.primary} !important;
     }
   `;
 }
