@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { supabase } from '@/integrations/supabase/client';
 import { DollarSign, TrendingUp, Clock, XCircle, ArrowUpRight, ArrowDownRight, Wallet, Activity } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
+import { formatPrice } from '@/store/currency';
 import { format, subMonths, startOfMonth, endOfMonth } from 'date-fns';
 import { motion } from 'framer-motion';
 
@@ -50,7 +51,7 @@ export default function AdminWallet() {
     };
   });
 
-  const fmt = (n: number) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fmt = (n: number) => formatPrice(n);
 
   const stats = [
     { label: 'Total Revenue', value: fmt(totalRevenue), icon: DollarSign, count: orders.length, gradient: 'gradient-primary' },
