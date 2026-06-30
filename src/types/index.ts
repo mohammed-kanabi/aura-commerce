@@ -4,8 +4,14 @@ export interface Product {
   id: string;
   name: string;
   description: string;
+  /** Price in Iraqi Dinar (IQD) */
   price: number;
+  /** Original price in IQD before discount */
   originalPrice?: number;
+  /** ISO date string — when the discount expires. If set, a countdown timer shows on the product. */
+  discountEndsAt?: string;
+  /** Buy X Get Y Free — e.g. { buy: 2, getFree: 1 } means buy 2 get 1 free */
+  buyXGetY?: { buy: number; getFree: number };
   category: string;
   image: string;
   images?: string[];
@@ -15,7 +21,20 @@ export interface Product {
   status: 'active' | 'draft' | 'out_of_stock';
   specs?: Record<string, string>;
   featured?: boolean;
+  /** Mark as daily flash deal */
+  isFlashDeal?: boolean;
   createdAt: string;
+}
+
+export interface Bundle {
+  id: string;
+  name: string;
+  description: string;
+  /** Product IDs included in this bundle */
+  productIds: string[];
+  /** Bundle price in IQD (should be less than sum of individual prices) */
+  bundlePrice: number;
+  image: string;
 }
 
 export interface CartItem {

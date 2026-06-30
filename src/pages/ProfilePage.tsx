@@ -79,25 +79,25 @@ export default function ProfilePage() {
 
   if (loading) {
     return (
-      <div className="container mx-auto px-4 py-20 text-center">
+      <div className="px-5 py-16 text-center">
         <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin mx-auto" />
       </div>
     );
   }
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-lg">
-      <Link to="/" className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground mb-6 transition-colors">
+    <div className="px-5 py-6">
+      <Link to="/" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground mb-5 transition-colors">
         <ArrowLeft className="w-4 h-4" /> Back
       </Link>
 
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-        <h1 className="text-2xl font-bold text-foreground mb-8">My Profile</h1>
+        <h1 className="text-2xl font-bold text-foreground mb-6">My Profile</h1>
 
         {/* Avatar */}
-        <div className="flex flex-col items-center mb-8">
+        <div className="flex flex-col items-center mb-6">
           <div className="relative">
-            <div className="w-28 h-28 rounded-full bg-secondary border-4 border-card overflow-hidden">
+            <div className="w-24 h-24 rounded-3xl bg-secondary border-4 border-card overflow-hidden shadow-sm">
               {profile.avatar_url ? (
                 <img src={profile.avatar_url} alt="Avatar" className="w-full h-full object-cover" />
               ) : (
@@ -119,7 +119,7 @@ export default function ProfilePage() {
         </div>
 
         {/* Form */}
-        <div className="bg-card rounded-3xl border border-border p-6 space-y-4">
+        <div className="bg-card rounded-3xl border border-border/50 p-5 space-y-4">
           <div>
             <label className="text-sm font-medium text-foreground mb-1.5 block flex items-center gap-1.5">
               <User className="w-4 h-4" /> Full Name

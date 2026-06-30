@@ -2,21 +2,34 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!-- TODO: Set the document title to the name of your application -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <script>
+      // Prevent flash of wrong theme
+      (function(){
+        var d=localStorage.getItem('sami-dark-mode');
+        if(d==='dark'||(d===null&&window.matchMedia('(prefers-color-scheme:dark)').matches)){
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
+
+    <link rel="icon" type="image/png" href="/favicon.png" />
     <title>Sami Market - Fresh Groceries & Produce</title>
     <meta name="description" content="Sami Market — farm-fresh groceries, produce, dairy, meat and pantry staples delivered to your door." />
-    <meta name="author" content="Lovable" />
+    <meta name="author" content="Sami Market" />
 
-    <!-- TODO: Update og:title to match your application name -->
-    <meta property="og:title" content="Lovable App" />
-    <meta property="og:description" content="Lovable Generated Project" />
+    <!-- PWA -->
+    <meta name="theme-color" content="#16a34a" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Sami Market" />
+    <link rel="apple-touch-icon" href="/pwa-192x192.png" />
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="Sami Market - Fresh Groceries & Produce" />
+    <meta property="og:description" content="Sami Market — farm-fresh groceries, produce, dairy, meat and pantry staples delivered to your door." />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="https://lovable.dev/opengraph-image-p98pqg.png" />
-
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:site" content="@Lovable" />
-    <meta name="twitter:image" content="https://lovable.dev/opengraph-image-p98pqg.png" />
   </head>
 
   <body>

@@ -30,7 +30,19 @@ export const useCartStore = create<CartStore>((set, get) => ({
     set({ items: get().items.map(i => i.product.id === productId ? { ...i, quantity } : i) });
   },
   clearCart: () => set({ items: [] }),
-  total: () => get().items.reduce((sum, i) => sum + i.product.price * i.quantity, 0),
+  total: () => get().items.reduce((sum, i) => {
+    const { product, quantity } = i;
+    // Apply Buy X Get Y Free discount
+    if (product.buyXGetY) {
+      const { buy, getFree } = product.buyXGetY;
+      const groupSize = buy + getFree;
+      const fullGroups = Math.floor(quantity / groupSize);
+      const remainder = quantity % groupSize;
+      const paidItems = fullGroups * buy + Math.min(remainder, buy);
+      return sum + product.price * paidItems;
+    }
+    return sum + product.price * quantity;
+  }, 0),
   itemCount: () => get().items.reduce((sum, i) => sum + i.quantity, 0),
 }));
 

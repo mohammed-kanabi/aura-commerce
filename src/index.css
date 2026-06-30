@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&family=Noto+Kufi+Arabic:wght@100..900&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -56,44 +56,75 @@
     --sidebar-border: 80 20% 88%;
     --sidebar-ring: 142 60% 38%;
   }
+}
 
-  .dark {
-    --background: 150 20% 6%;
-    --foreground: 60 20% 96%;
-    --card: 150 20% 9%;
-    --card-foreground: 60 20% 96%;
-    --popover: 150 20% 9%;
-    --popover-foreground: 60 20% 96%;
-    --primary: 142 60% 42%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 150 15% 15%;
-    --secondary-foreground: 60 20% 96%;
-    --muted: 150 15% 15%;
-    --muted-foreground: 80 10% 60%;
-    --accent: 34 90% 55%;
-    --accent-foreground: 0 0% 100%;
-    --destructive: 0 63% 31%;
-    --destructive-foreground: 60 20% 96%;
-    --border: 150 15% 18%;
-    --input: 150 15% 18%;
-    --ring: 142 60% 42%;
-    --sidebar-background: 150 20% 9%;
-    --sidebar-foreground: 60 20% 96%;
-    --sidebar-primary: 142 60% 42%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 150 15% 15%;
-    --sidebar-accent-foreground: 60 20% 96%;
-    --sidebar-border: 150 15% 18%;
-    --sidebar-ring: 142 60% 42%;
-  }
+/* Dark mode overrides — outside @layer for higher specificity */
+html.dark {
+  --background: 150 20% 6% !important;
+  --foreground: 60 20% 96% !important;
+  --card: 150 20% 9% !important;
+  --card-foreground: 60 20% 96% !important;
+  --popover: 150 20% 9% !important;
+  --popover-foreground: 60 20% 96% !important;
+  --primary: 142 60% 42% !important;
+  --primary-foreground: 0 0% 100% !important;
+  --secondary: 150 15% 15% !important;
+  --secondary-foreground: 60 20% 96% !important;
+  --muted: 150 15% 15% !important;
+  --muted-foreground: 80 10% 60% !important;
+  --accent: 34 90% 55% !important;
+  --accent-foreground: 0 0% 100% !important;
+  --destructive: 0 63% 31% !important;
+  --destructive-foreground: 60 20% 96% !important;
+  --border: 150 15% 18% !important;
+  --input: 150 15% 18% !important;
+  --ring: 142 60% 42% !important;
+  --glass-bg: 150 20% 9% / 0.75 !important;
+  --glass-border: 150 20% 20% / 0.4 !important;
+  --sidebar-background: 150 20% 9% !important;
+  --sidebar-foreground: 60 20% 96% !important;
+  --sidebar-primary: 142 60% 42% !important;
+  --sidebar-primary-foreground: 0 0% 100% !important;
+  --sidebar-accent: 150 15% 15% !important;
+  --sidebar-accent-foreground: 60 20% 96% !important;
+  --sidebar-border: 150 15% 18% !important;
+  --sidebar-ring: 142 60% 42% !important;
 }
 
 @layer base {
   * {
     @apply border-border;
   }
+  html {
+    /* Enable safe-area support on iOS */
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
   body {
     @apply bg-background text-foreground font-sans antialiased;
+    /* Prevent overscroll bounce on iOS */
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+    /* Disable text selection */
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+  }
+  /* Kufi font for Arabic and Kurdish */
+  html[lang="ar"],
+  html[lang="ku"] {
+    font-family: 'Noto Kufi Arabic', 'Plus Jakarta Sans', system-ui, sans-serif;
+  }
+  html[lang="ar"] *,
+  html[lang="ku"] * {
+    font-family: inherit;
+  }
+  /* Allow selection in inputs and textareas */
+  input, textarea, [contenteditable="true"] {
+    -webkit-user-select: text;
+    -moz-user-select: text;
+    -ms-user-select: text;
+    user-select: text;
   }
 }
 
@@ -113,5 +144,12 @@
   .text-gradient {
     @apply bg-clip-text text-transparent;
     background-image: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--accent)));
+  }
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
   }
 }

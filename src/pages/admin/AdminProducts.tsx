@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Plus, Search, Edit, Trash2, X, Save, Package, Image } from 'lucide-react';
-import { products as mockProducts } from '@/data/mock';
+import { useProducts } from '@/hooks/useProducts';
+import { useCreateProduct, useUpdateProduct, useDeleteProduct } from '@/hooks/useAdminProducts';
 import { Product } from '@/types';
 import { formatPrice, useCurrencyStore } from '@/store/currency';
 import { FileUpload } from '@/components/FileUpload';
@@ -17,12 +18,15 @@ const item = {
 };
 
 export default function AdminProducts() {
-  const [productList, setProductList] = useState<Product[]>(mockProducts);
+  const { data: productList = [] } = useProducts();
+  const createProduct = useCreateProduct();
+  const updateProduct = useUpdateProduct();
+  const deleteProduct = useDeleteProduct();
   const [search, setSearch] = useState('');
   const currency = useCurrencyStore(s => s.currency);
   const [showModal, setShowModal] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
-  const [form, setForm] = useState({ name: '', price: '', category: 'Fruits', description: '', stock: '' });
+  const [form, setForm] = useState({ name: '', price: '', originalPrice: '', discountHours: '', category: 'Fruits', description: '', stock: '' });
 
   const filtered = productList.filter(p =>
     p.name.toLowerCase().includes(search.toLowerCase()) || p.category.toLowerCase().includes(search.toLowerCase())
@@ -33,15 +37,23 @@ export default function AdminProducts() {
 
   const openAddModal = () => {
     setEditingProduct(null);
-    setForm({ name: '', price: '', category: 'Fruits', description: '', stock: '' });
+    setForm({ name: '', price: '', originalPrice: '', discountHours: '', category: 'Fruits', description: '', stock: '' });
     setShowModal(true);
   };
 
   const openEditModal = (product: Product) => {
     setEditingProduct(product);
+    // Calculate remaining hours if discount is active
+    let discountHours = '';
+    if (product.discountEndsAt) {
+      const remaining = (new Date(product.discountEndsAt).getTime() - Date.now()) / (1000 * 60 * 60);
+      if (remaining > 0) discountHours = String(Math.round(remaining));
+    }
     setForm({
       name: product.name,
       price: String(product.price),
+      originalPrice: product.originalPrice ? String(product.originalPrice) : '',
+      discountHours,
       category: product.category,
       description: product.description || '',
       stock: String(product.stock),
@@ -51,37 +63,51 @@ export default function AdminProducts() {
 
   const handleSave = () => {
     if (!form.name || !form.price) { toast.error('Name and price are required'); return; }
+    const original_price = form.originalPrice ? Number(form.originalPrice) : null;
+    const discount_ends_at = form.discountHours ? new Date(Date.now() + Number(form.discountHours) * 60 * 60 * 1000).toISOString() : null;
+
     if (editingProduct) {
-      setProductList(productList.map(p =>
-        p.id === editingProduct.id
-          ? { ...p, name: form.name, price: Number(form.price), category: form.category, description: form.description, stock: Number(form.stock) || 0 }
-          : p
-      ));
-      toast.success('Product updated successfully');
+      updateProduct.mutate({
+        id: editingProduct.id,
+        name: form.name,
+        price: Number(form.price),
+        original_price,
+        discount_ends_at,
+        category: form.category,
+        description: form.description,
+        stock: Number(form.stock) || 0,
+      });
     } else {
-      const newProduct: Product = {
-        id: String(Date.now()),
-        name: form.name, price: Number(form.price), category: form.category, description: form.description,
+      createProduct.mutate({
+        name: form.name,
+        price: Number(form.price),
+        original_price,
+        discount_ends_at,
+        category: form.category,
+        description: form.description,
         image: 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=600&h=400&fit=crop',
-        rating: 0, reviewCount: 0, stock: Number(form.stock) || 0, status: 'active', createdAt: new Date().toISOString(),
-      };
-      setProductList([newProduct, ...productList]);
-      toast.success('Product added successfully');
+        stock: Number(form.stock) || 0,
+      });
     }
     setShowModal(false);
     setEditingProduct(null);
   };
 
   const handleDelete = (id: string) => {
-    setProductList(productList.filter(p => p.id !== id));
-    toast.success('Product deleted');
+    deleteProduct.mutate(id);
   };
 
   const toggleStatus = (id: string) => {
-    setProductList(productList.map(p =>
-      p.id === id ? { ...p, status: p.status === 'active' ? 'draft' : 'active' } : p
-    ));
-    toast.success('Status updated');
+    const product = productList.find(p => p.id === id);
+    if (product) {
+      updateProduct.mutate({
+        id,
+        name: product.name,
+        price: product.price,
+        category: product.category,
+        status: product.status === 'active' ? 'draft' : 'active',
+      });
+    }
   };
 
   return (
@@ -202,8 +228,8 @@ export default function AdminProducts() {
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="text-sm font-semibold text-foreground mb-2 block">Price *</label>
-                    <input value={form.price} onChange={e => setForm({ ...form, price: e.target.value })} type="number" placeholder="0.00"
+                    <label className="text-sm font-semibold text-foreground mb-2 block">Price (د.ع) *</label>
+                    <input value={form.price} onChange={e => setForm({ ...form, price: e.target.value })} type="number" placeholder="5000"
                       className="w-full px-4 py-3 rounded-xl bg-background border border-border/60 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring" />
                   </div>
                   <div>
@@ -211,6 +237,26 @@ export default function AdminProducts() {
                     <input value={form.stock} onChange={e => setForm({ ...form, stock: e.target.value })} type="number" placeholder="0"
                       className="w-full px-4 py-3 rounded-xl bg-background border border-border/60 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring" />
                   </div>
+                </div>
+
+                {/* Discount section */}
+                <div className="p-4 rounded-xl bg-destructive/5 border border-destructive/10 space-y-3">
+                  <p className="text-sm font-bold text-foreground flex items-center gap-2">
+                    🔥 Timed Discount <span className="text-[10px] font-medium text-muted-foreground">(optional)</span>
+                  </p>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="text-xs font-medium text-muted-foreground mb-1 block">Original Price (د.ع)</label>
+                      <input value={form.originalPrice} onChange={e => setForm({ ...form, originalPrice: e.target.value })} type="number" placeholder="7500"
+                        className="w-full px-3 py-2.5 rounded-lg bg-background border border-border/60 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring" />
+                    </div>
+                    <div>
+                      <label className="text-xs font-medium text-muted-foreground mb-1 block">Discount Duration (hours)</label>
+                      <input value={form.discountHours} onChange={e => setForm({ ...form, discountHours: e.target.value })} type="number" placeholder="24"
+                        className="w-full px-3 py-2.5 rounded-lg bg-background border border-border/60 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring" />
+                    </div>
+                  </div>
+                  <p className="text-[11px] text-muted-foreground">Set original price higher than sale price. Timer will count down the hours you set.</p>
                 </div>
                 <div>
                   <label className="text-sm font-semibold text-foreground mb-2 block">Category</label>

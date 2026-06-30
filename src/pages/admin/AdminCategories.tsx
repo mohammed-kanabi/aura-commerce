@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Plus, Edit, Trash2, X, Save, Tag, SmilePlus } from 'lucide-react';
 import EmojiPicker, { EmojiClickData } from 'emoji-picker-react';
-import { categories as initialCategories } from '@/data/mock';
+import { useCategories } from '@/hooks/useCategories';
+import { useCreateCategory, useUpdateCategory, useDeleteCategory } from '@/hooks/useAdminCategories';
 import { Category } from '@/types';
 import { toast } from 'sonner';
 
@@ -16,7 +17,10 @@ const item = {
 };
 
 export default function AdminCategories() {
-  const [cats, setCats] = useState(initialCategories);
+  const { data: cats = [] } = useCategories();
+  const createCategory = useCreateCategory();
+  const updateCategory = useUpdateCategory();
+  const deleteCategory = useDeleteCategory();
   const [showModal, setShowModal] = useState(false);
   const [editingCat, setEditingCat] = useState<Category | null>(null);
   const [form, setForm] = useState({ name: '', icon: '📦' });
@@ -34,16 +38,14 @@ export default function AdminCategories() {
   const handleSave = () => {
     if (!form.name.trim()) { toast.error('Name is required'); return; }
     if (editingCat) {
-      setCats(cats.map(c => c.id === editingCat.id ? { ...c, name: form.name.trim(), icon: form.icon } : c));
-      toast.success('Category updated');
+      updateCategory.mutate({ id: editingCat.id, name: form.name.trim(), icon: form.icon });
     } else {
-      setCats([...cats, { id: String(Date.now()), name: form.name.trim(), icon: form.icon, count: 0 }]);
-      toast.success('Category added');
+      createCategory.mutate({ name: form.name.trim(), icon: form.icon });
     }
     setShowModal(false);
   };
 
-  const handleDelete = (id: string) => { setCats(cats.filter(c => c.id !== id)); toast.success('Category deleted'); };
+  const handleDelete = (id: string) => { deleteCategory.mutate(id); };
 
   return (
     <motion.div variants={container} initial="hidden" animate="show" className="space-y-6">

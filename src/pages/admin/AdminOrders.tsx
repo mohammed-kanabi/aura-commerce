@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Search, ChevronDown, Package, Truck, CheckCircle, Clock, XCircle } from 'lucide-react';
-import { sampleOrders } from '@/data/mock';
+import { useAdminOrders } from '@/hooks/useOrders';
 import { formatPrice, useCurrencyStore } from '@/store/currency';
 import { toast } from 'sonner';
 
@@ -26,7 +26,7 @@ const item = {
 };
 
 export default function AdminOrders() {
-  const [orders, setOrders] = useState(sampleOrders);
+  const { data: orders = [], updateStatus } = useAdminOrders();
   const [search, setSearch] = useState('');
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const currency = useCurrencyStore(s => s.currency);
@@ -36,9 +36,9 @@ export default function AdminOrders() {
     o.address.fullName.toLowerCase().includes(search.toLowerCase())
   );
 
-  const updateStatus = (orderId: string, status: string) => {
-    setOrders(orders.map(o => o.id === orderId ? { ...o, status: status as any, updatedAt: new Date().toISOString() } : o));
-    toast.success(`Order ${orderId} updated to ${status}`);
+  const handleStatusChange = (orderId: string, status: string) => {
+    updateStatus.mutate({ id: orderId, status });
+    toast.success(`Order updated to ${status}`);
   };
 
   const pendingCount = orders.filter(o => o.status === 'pending').length;
@@ -117,15 +117,15 @@ export default function AdminOrders() {
                   }`} />; })()}
                 </div>
                 <div>
-                  <span className="font-bold text-foreground text-sm">{order.id}</span>
-                  <p className="text-xs text-muted-foreground">{order.address.fullName}</p>
+                  <span className="font-bold text-foreground text-sm">{order.id.slice(0, 8)}</span>
+                  <p className="text-xs text-muted-foreground">{order.phone}</p>
                 </div>
               </div>
               <div className="flex items-center gap-3">
                 <span className="text-sm font-bold text-foreground">{formatPrice(order.total, currency)}</span>
                 <select
                   value={order.status}
-                  onChange={e => { e.stopPropagation(); updateStatus(order.id, e.target.value); }}
+                  onChange={e => { e.stopPropagation(); handleStatusChange(order.id, e.target.value); }}
                   onClick={e => e.stopPropagation()}
                   className={`px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wide border-0 cursor-pointer focus:outline-none ${
                     order.status === 'delivered' ? 'bg-success/10 text-success' :
@@ -164,10 +164,9 @@ export default function AdminOrders() {
                   <div>
                     <h4 className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-3">Shipping Details</h4>
                     <div className="p-3 rounded-xl bg-card space-y-1.5">
-                      <p className="text-sm font-semibold text-foreground">{order.address.fullName}</p>
-                      <p className="text-sm text-muted-foreground">{order.address.street}</p>
-                      <p className="text-sm text-muted-foreground">{order.address.city}, {order.address.state} {order.address.zipCode}</p>
-                      <p className="text-sm text-muted-foreground">{order.address.phone}</p>
+                      <p className="text-sm font-semibold text-foreground">{order.phone}</p>
+                      <p className="text-sm text-muted-foreground">{order.address}</p>
+                      <p className="text-sm text-muted-foreground">Payment: {order.payment_method}</p>
                     </div>
                   </div>
                 </div>

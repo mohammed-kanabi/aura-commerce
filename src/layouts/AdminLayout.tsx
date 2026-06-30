@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { LayoutDashboard, Package, ShoppingBag, BarChart3, Settings, ChevronLeft, Users, Tag, MessageSquare, Star, LifeBuoy, Palette, Store, LogOut, Bell, Wallet } from 'lucide-react';
+import { LayoutDashboard, Package, ShoppingBag, BarChart3, Settings, ChevronLeft, Users, Tag, MessageSquare, Star, LifeBuoy, Palette, Store, LogOut, Bell, Wallet, Percent } from 'lucide-react';
 import logoImg from '@/assets/logo.png';
 import { Outlet } from 'react-router-dom';
 import { useState } from 'react';
@@ -12,6 +12,7 @@ const navSections = [
     items: [
       { to: '/admin', icon: LayoutDashboard, label: 'Dashboard', end: true },
       { to: '/admin/products', icon: Package, label: 'Products' },
+      { to: '/admin/discounts', icon: Percent, label: 'Discounts' },
       { to: '/admin/orders', icon: ShoppingBag, label: 'Orders' },
       { to: '/admin/customers', icon: Users, label: 'Customers' },
     ],
@@ -29,6 +30,7 @@ const navSections = [
     label: 'System',
     items: [
       { to: '/admin/wallet', icon: Wallet, label: 'Wallet' },
+      { to: '/admin/reminders', icon: Bell, label: 'Reminders' },
       { to: '/admin/analytics', icon: BarChart3, label: 'Analytics' },
       { to: '/admin/customize', icon: Palette, label: 'Customize' },
       { to: '/admin/settings', icon: Settings, label: 'Settings' },

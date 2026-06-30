@@ -1,8 +1,12 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowRight, Truck, ShieldCheck, Clock, ChevronRight, Apple, Plus, Heart } from 'lucide-react';
-import { products, categories } from '@/data/mock';
+import { ArrowRight, Truck, ShieldCheck, Clock, ChevronRight, Apple, Plus, Heart, Percent, Gift } from 'lucide-react';
+import { useProducts } from '@/hooks/useProducts';
+import { useCategories } from '@/hooks/useCategories';
+import { useBundles } from '@/hooks/useBundles';
 import { ProductCard } from '@/components/ProductCard';
+import { FlashDeal } from '@/components/FlashDeal';
+import { BundleCard } from '@/components/BundleCard';
 import { useTranslation } from 'react-i18next';
 import logoImg from '@/assets/logo.png';
 import { useSiteSettings } from '@/store/siteSettings';
@@ -28,7 +32,13 @@ const item = {
 };
 
 export default function HomePage() {
+  const { data: products = [] } = useProducts();
+  const { data: categories = [] } = useCategories();
+  const { data: bundles = [] } = useBundles();
+
   const featured = products.filter(p => p.featured);
+  const discounted = products.filter(p => p.originalPrice && p.originalPrice > p.price && !p.isFlashDeal);
+  const buyXGetYProducts = products.filter(p => p.buyXGetY);
   const { settings: site } = useSiteSettings();
   const { t } = useTranslation();
 
@@ -43,55 +53,55 @@ export default function HomePage() {
     <div className="space-y-0">
       {/* ── Hero ── */}
       <section className="relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-[500px] h-[500px] rounded-full bg-primary/5 blur-[120px] -z-10" />
-        <div className="absolute bottom-0 left-0 w-[400px] h-[400px] rounded-full bg-accent/5 blur-[100px] -z-10" />
+        <div className="absolute top-0 right-0 w-[400px] h-[400px] rounded-full bg-primary/5 blur-[100px] -z-10" />
+        <div className="absolute bottom-0 left-0 w-[300px] h-[300px] rounded-full bg-accent/5 blur-[80px] -z-10" />
 
-        <div className="container mx-auto px-4 pt-20 pb-12 md:pt-32 md:pb-20">
-          <div className="max-w-3xl mx-auto text-center">
+        <div className="px-5 pt-8 pb-10">
+          <div className="text-center">
             <motion.div
               initial={{ scale: 0.8, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ duration: 0.5, type: 'spring' }}
-              className="flex flex-col items-center mb-6"
+              className="flex flex-col items-center mb-5"
             >
               <div className="relative mb-4">
-                <img src={site.logoUrl || logoImg} alt={site.siteName} className="w-24 h-24 md:w-32 md:h-32 object-contain drop-shadow-xl" />
+                <img src={site.logoUrl || logoImg} alt={site.siteName} className="w-28 h-28 object-contain drop-shadow-lg" />
                 <Link to="/products">
                   <motion.div
-                    className="absolute -top-2 -right-2 w-8 h-8 rounded-full gradient-primary flex items-center justify-center shadow-lg cursor-pointer z-20"
+                    className="absolute -top-1 -right-1 w-7 h-7 rounded-full gradient-primary flex items-center justify-center shadow-md cursor-pointer"
                     animate={{ scale: [1, 1.15, 1] }}
                     transition={{ repeat: Infinity, duration: 2 }}
                     whileTap={{ scale: 0.9 }}
                   >
-                    <Plus className="w-4 h-4 text-primary-foreground" />
+                    <Plus className="w-3.5 h-3.5 text-primary-foreground" />
                   </motion.div>
                 </Link>
               </div>
-              <h1 className="text-5xl md:text-7xl lg:text-8xl font-extrabold leading-none tracking-tight">
+              <h1 className="text-3xl font-extrabold leading-tight tracking-tight">
                 <span className="text-gradient">{site.siteName.split(' ')[0]}</span>
                 <span className="text-foreground"> {site.siteName.split(' ').slice(1).join(' ')}</span>
               </h1>
             </motion.div>
 
-            <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.15 }}>
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 text-primary text-sm font-medium mb-5">
-                <Heart className="w-3.5 h-3.5 fill-primary" />
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.15 }}>
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium mb-4">
+                <Heart className="w-3 h-3 fill-primary" />
                 {t('home.trustedBy')}
               </div>
-              <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-lg mx-auto leading-relaxed">
+              <p className="text-sm text-muted-foreground mb-6 max-w-xs mx-auto leading-relaxed">
                 {t('home.tagline')}
               </p>
-              <div className="flex flex-col sm:flex-row gap-3 justify-center">
+              <div className="flex flex-col gap-3">
                 <Link
                   to="/products"
-                  className="group inline-flex items-center justify-center gap-2 px-8 py-4 rounded-2xl gradient-primary text-primary-foreground font-semibold text-lg shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 hover:-translate-y-0.5 transition-all duration-300"
+                  className="group flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl gradient-primary text-primary-foreground font-semibold shadow-lg shadow-primary/20 active:scale-[0.97] transition-all"
                 >
                   {t('home.shopNow')}
-                  <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
                 </Link>
                 <Link
                   to="/custom-order"
-                  className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-2xl bg-card border-2 border-border text-foreground font-semibold text-lg hover:bg-secondary hover:-translate-y-0.5 transition-all duration-300"
+                  className="flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-card border border-border text-foreground font-semibold active:scale-[0.97] transition-all"
                 >
                   {t('home.specialOrder')}
                 </Link>
@@ -102,22 +112,22 @@ export default function HomePage() {
       </section>
 
       {/* ── Features Strip ── */}
-      <section className="border-y border-border bg-card/50 backdrop-blur-sm">
-        <div className="container mx-auto px-4 py-5">
+      <section className="border-y border-border/50 bg-card/50">
+        <div className="px-5 py-5">
           <motion.div
             variants={container}
             initial="hidden"
             animate="show"
-            className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6"
+            className="grid grid-cols-2 gap-4"
           >
             {features.map(f => (
-              <motion.div key={f.title} variants={item} className="flex items-center gap-3">
-                <div className={`p-2.5 rounded-xl ${f.color.split(' ')[0]}`}>
-                  <f.icon className={`w-5 h-5 ${f.color.split(' ')[1]}`} />
+              <motion.div key={f.title} variants={item} className="flex items-start gap-2.5">
+                <div className={`p-2 rounded-xl flex-shrink-0 ${f.color.split(' ')[0]}`}>
+                  <f.icon className={`w-4 h-4 ${f.color.split(' ')[1]}`} />
                 </div>
-                <div>
-                  <p className="text-sm font-semibold text-foreground">{f.title}</p>
-                  <p className="text-xs text-muted-foreground">{f.desc}</p>
+                <div className="min-w-0">
+                  <p className="text-xs font-bold text-foreground leading-tight">{f.title}</p>
+                  <p className="text-[10px] text-muted-foreground leading-tight mt-0.5">{f.desc}</p>
                 </div>
               </motion.div>
             ))}
@@ -126,58 +136,117 @@ export default function HomePage() {
       </section>
 
       {/* ── Categories ── */}
-      <section className="container mx-auto px-4 py-14 md:py-20">
-        <div className="flex items-end justify-between mb-8">
+      <section className="py-8">
+        <div className="px-5 flex items-end justify-between mb-5">
           <div>
-            <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-primary text-sm font-semibold uppercase tracking-wider mb-1">
+            <p className="text-primary text-[11px] font-bold uppercase tracking-wider mb-0.5">
               {t('home.browse')}
-            </motion.p>
-            <h2 className="text-2xl md:text-3xl font-bold text-foreground">{t('home.shopByCategory')}</h2>
+            </p>
+            <h2 className="text-xl font-bold text-foreground">{t('home.shopByCategory')}</h2>
           </div>
-          <Link to="/products" className="text-primary text-sm font-medium flex items-center gap-1 hover:gap-2 transition-all">
-            {t('home.viewAll')} <ChevronRight className="w-4 h-4" />
+          <Link to="/products" className="text-primary text-xs font-semibold flex items-center gap-0.5 hover:gap-1 transition-all">
+            {t('home.viewAll')} <ChevronRight className="w-3.5 h-3.5" />
           </Link>
         </div>
 
-        <motion.div
-          variants={container}
-          initial="hidden"
-          animate="show"
-          className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 md:gap-4"
-        >
-          {categories.map(cat => (
-            <motion.div key={cat.id} variants={item}>
+        {/* Horizontal scroll */}
+        <div className="overflow-x-auto scrollbar-hide">
+          <div className="flex gap-4 px-5 pb-2">
+            {categories.map(cat => (
               <Link
+                key={cat.id}
                 to={`/products?category=${cat.name}`}
-                className="group relative flex flex-col items-center gap-3 p-5 md:p-6 rounded-2xl bg-card border border-border overflow-hidden hover:-translate-y-1 hover:shadow-lg hover:shadow-primary/5 transition-all duration-300"
+                className="group flex flex-col items-center gap-2.5 min-w-[76px] active:scale-[0.92] transition-all duration-200"
               >
-                <div className={`absolute inset-0 bg-gradient-to-br ${categoryColors[cat.name] || 'from-primary/10 to-primary/5'} opacity-50 group-hover:opacity-80 transition-opacity duration-300`} />
-                <div className="relative z-10 w-14 h-14 md:w-16 md:h-16 rounded-2xl bg-card/80 backdrop-blur-sm border border-border/50 flex items-center justify-center text-2xl md:text-3xl group-hover:scale-110 transition-transform duration-300">
+                <div className={`w-[62px] h-[62px] rounded-[18px] bg-gradient-to-br ${categoryColors[cat.name] || 'from-primary/8 to-primary/3'} flex items-center justify-center text-[28px] shadow-[0_2px_12px_rgba(0,0,0,0.04)] group-hover:shadow-[0_4px_20px_rgba(0,0,0,0.08)] group-hover:-translate-y-1 transition-all duration-300 ring-1 ring-black/[0.03] dark:ring-white/[0.06]`}>
                   {cat.icon}
                 </div>
-                <div className="relative z-10 text-center">
-                  <span className="text-sm font-bold text-foreground block">{cat.name}</span>
-                  <span className="text-xs text-muted-foreground">{cat.count} {t('products.items')}</span>
-                </div>
+                <span className="text-[11px] font-semibold text-muted-foreground text-center leading-tight whitespace-nowrap group-hover:text-foreground transition-colors">{cat.name}</span>
               </Link>
-            </motion.div>
-          ))}
-        </motion.div>
+            ))}
+          </div>
+        </div>
       </section>
 
-      {/* ── Featured Products ── */}
-      <section className="bg-secondary/30">
-        <div className="container mx-auto px-4 py-14 md:py-20">
-          <div className="flex items-end justify-between mb-8">
-            <div>
-              <p className="text-primary text-sm font-semibold uppercase tracking-wider mb-1">{t('home.freshPicks')}</p>
-              <h2 className="text-2xl md:text-3xl font-bold text-foreground">{t('home.todaysBest')}</h2>
+      {/* ── Flash Deal of the Day ── */}
+      <FlashDeal />
+
+      {/* ── Bundles ── */}
+      <section className="py-6">
+        <div className="px-5 flex items-center gap-2 mb-4">
+          <span className="text-lg">📦</span>
+          <h2 className="text-lg font-bold text-foreground">{t('home.bundles')}</h2>
+        </div>
+        <div className="overflow-x-auto scrollbar-hide">
+          <div className="flex gap-3 px-5 pb-2">
+            {bundles.map(b => (
+              <BundleCard key={b.id} bundle={b} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── Hot Deals (normal discounted products) ── */}
+      {discounted.length > 0 && (
+        <section className="py-6 bg-destructive/[0.03]">
+          <div className="px-5 flex items-center gap-2 mb-4">
+            <div className="w-7 h-7 rounded-lg bg-destructive/10 flex items-center justify-center">
+              <Percent className="w-4 h-4 text-destructive" />
             </div>
-            <Link to="/products" className="text-primary text-sm font-medium flex items-center gap-1 hover:gap-2 transition-all">
-              {t('home.viewAll')} <ChevronRight className="w-4 h-4" />
+            <div>
+              <h2 className="text-lg font-bold text-foreground">{t('home.hotDeals')}</h2>
+              <p className="text-[10px] text-muted-foreground">{t('home.hotDealsDesc')}</p>
+            </div>
+          </div>
+          <div className="overflow-x-auto scrollbar-hide">
+            <div className="flex gap-3 px-5 pb-2">
+              {discounted.map((p, i) => (
+                <div key={p.id} className="min-w-[160px] max-w-[160px]">
+                  <ProductCard product={p} index={i} />
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* ── Buy X Get Y Free ── */}
+      {buyXGetYProducts.length > 0 && (
+        <section className="py-6">
+          <div className="px-5 flex items-center gap-2 mb-4">
+            <div className="w-7 h-7 rounded-lg bg-success/10 flex items-center justify-center">
+              <Gift className="w-4 h-4 text-success" />
+            </div>
+            <div>
+              <h2 className="text-lg font-bold text-foreground">{t('home.buyMoreGetFree')}</h2>
+              <p className="text-[10px] text-muted-foreground">{t('home.buyMoreGetFreeDesc')}</p>
+            </div>
+          </div>
+          <div className="overflow-x-auto scrollbar-hide">
+            <div className="flex gap-3 px-5 pb-2">
+              {buyXGetYProducts.map((p, i) => (
+                <div key={p.id} className="min-w-[160px] max-w-[160px]">
+                  <ProductCard product={p} index={i} />
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* ── Featured Products ── */}
+      <section className="bg-secondary/20">
+        <div className="px-5 py-8">
+          <div className="flex items-end justify-between mb-5">
+            <div>
+              <p className="text-primary text-[11px] font-bold uppercase tracking-wider mb-0.5">{t('home.freshPicks')}</p>
+              <h2 className="text-xl font-bold text-foreground">{t('home.todaysBest')}</h2>
+            </div>
+            <Link to="/products" className="text-primary text-xs font-semibold flex items-center gap-0.5 hover:gap-1 transition-all">
+              {t('home.viewAll')} <ChevronRight className="w-3.5 h-3.5" />
             </Link>
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-5">
+          <div className="grid grid-cols-2 gap-3">
             {featured.map((p, i) => (
               <ProductCard key={p.id} product={p} index={i} />
             ))}
@@ -186,61 +255,55 @@ export default function HomePage() {
       </section>
 
       {/* ── CTA Banner ── */}
-      <section className="container mx-auto px-4 py-14 md:py-20">
+      <section className="px-5 py-8">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="relative overflow-hidden rounded-3xl gradient-primary p-8 md:p-16"
+          className="relative overflow-hidden rounded-3xl gradient-primary p-7"
         >
-          <div className="relative z-10 max-w-xl mx-auto text-center">
-            <h2 className="text-3xl md:text-4xl font-bold text-primary-foreground mb-4">
+          <div className="relative z-10 text-center">
+            <h2 className="text-xl font-bold text-primary-foreground mb-2">
               {t('home.cantFind')}
             </h2>
-            <p className="text-primary-foreground/80 text-lg mb-8 leading-relaxed">
+            <p className="text-primary-foreground/80 text-sm mb-5 leading-relaxed">
               {t('home.cantFindDesc')}
             </p>
             <Link
               to="/custom-order"
-              className="group inline-flex items-center gap-2 px-8 py-4 rounded-2xl bg-card text-foreground font-semibold text-lg hover:bg-card/90 shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300"
+              className="group inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-card text-foreground font-semibold text-sm shadow-lg active:scale-[0.97] transition-all"
             >
               {t('home.placeSpecialOrder')}
-              <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
             </Link>
           </div>
-          <div className="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-primary-foreground/10 blur-2xl" />
-          <div className="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-primary-foreground/10 blur-2xl" />
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 rounded-full bg-primary-foreground/5 blur-3xl" />
+          <div className="absolute -top-16 -right-16 w-48 h-48 rounded-full bg-primary-foreground/10 blur-2xl" />
+          <div className="absolute -bottom-16 -left-16 w-48 h-48 rounded-full bg-primary-foreground/10 blur-2xl" />
         </motion.div>
       </section>
 
       {/* ── Newsletter ── */}
-      <section className="border-t border-border bg-card">
-        <div className="container mx-auto px-4 py-14 md:py-20">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="max-w-lg mx-auto text-center"
-          >
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent/10 text-accent text-xs font-semibold mb-4">
+      <section className="border-t border-border/50 bg-card/50">
+        <div className="px-5 py-8">
+          <div className="text-center">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent/10 text-accent text-[10px] font-bold uppercase tracking-wider mb-3">
               {t('home.stayUpdated')}
             </div>
-            <h2 className="text-2xl font-bold text-foreground mb-2">{t('home.weeklyDeals')}</h2>
-            <p className="text-muted-foreground mb-6 text-sm leading-relaxed">
+            <h2 className="text-lg font-bold text-foreground mb-1.5">{t('home.weeklyDeals')}</h2>
+            <p className="text-xs text-muted-foreground mb-5 leading-relaxed">
               {t('home.weeklyDealsDesc')} {site.siteName}.
             </p>
             <div className="flex gap-2">
               <input
                 type="email"
                 placeholder={t('home.enterEmail')}
-                className="flex-1 px-5 py-3.5 rounded-2xl bg-background border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring transition-shadow"
+                className="flex-1 min-w-0 px-4 py-3 rounded-2xl bg-background border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
               />
-              <button className="px-6 py-3.5 rounded-2xl gradient-primary text-primary-foreground font-semibold hover:opacity-90 hover:-translate-y-0.5 transition-all duration-300 shadow-sm hover:shadow-md">
+              <button className="px-5 py-3 rounded-2xl gradient-primary text-primary-foreground text-sm font-bold active:scale-[0.95] transition-all shadow-sm">
                 {t('home.subscribe')}
               </button>
             </div>
-          </motion.div>
+          </div>
         </div>
       </section>
     </div>

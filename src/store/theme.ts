@@ -80,25 +80,21 @@ export const useThemeStore = create<ThemeStore>()(
   )
 );
 
-// Apply theme to CSS variables
+// Apply theme to CSS variables — only overrides primary/accent colors.
+// Uses a style element instead of inline styles so .dark !important can override.
 export function applyTheme(theme: ThemeColors) {
-  const root = document.documentElement;
-  root.style.setProperty('--primary', theme.primary);
-  root.style.setProperty('--ring', theme.primary);
-  root.style.setProperty('--accent', theme.accent);
-  root.style.setProperty('--background', theme.background);
-  root.style.setProperty('--card', theme.card);
-  root.style.setProperty('--popover', theme.card);
-  root.style.setProperty('--foreground', theme.foreground);
-  root.style.setProperty('--card-foreground', theme.foreground);
-  root.style.setProperty('--popover-foreground', theme.foreground);
-  root.style.setProperty('--sidebar-primary', theme.primary);
-  root.style.setProperty('--sidebar-background', theme.card);
-  root.style.setProperty('--sidebar-foreground', theme.foreground);
-
-  // Update gradient utilities dynamically
-  const [h, s, l] = theme.primary.split(' ');
-  const gradientEnd = `${parseInt(h) - 60} ${s} ${parseInt(l.replace('%', '')) + 4}%`;
-  root.style.setProperty('--gradient-from', `hsl(${theme.primary})`);
-  root.style.setProperty('--gradient-to', `hsl(${gradientEnd})`);
+  let style = document.getElementById('sami-theme-vars') as HTMLStyleElement | null;
+  if (!style) {
+    style = document.createElement('style');
+    style.id = 'sami-theme-vars';
+    document.head.appendChild(style);
+  }
+  style.textContent = `
+    :root {
+      --primary: ${theme.primary};
+      --ring: ${theme.primary};
+      --accent: ${theme.accent};
+      --sidebar-primary: ${theme.primary};
+    }
+  `;
 }

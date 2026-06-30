@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import { useState } from 'react';
 import { Search, Package, CheckCircle, Truck, MapPin, Clock } from 'lucide-react';
-import { sampleOrders } from '@/data/mock';
+import { useOrders } from '@/hooks/useOrders';
 
 const statusSteps = [
   { key: 'confirmed', label: 'Confirmed', icon: CheckCircle },
@@ -13,8 +13,9 @@ const statusSteps = [
 const statusIndex: Record<string, number> = { pending: -1, confirmed: 0, processing: 1, shipped: 2, delivered: 3, cancelled: -1 };
 
 export default function TrackOrderPage() {
+  const { data: orders = [] } = useOrders();
   const [trackingId, setTrackingId] = useState('');
-  const [selectedOrder, setSelectedOrder] = useState(sampleOrders[0]);
+  const [selectedOrder, setSelectedOrder] = useState<any>(orders[0] || null);
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-3xl">
@@ -44,7 +45,7 @@ export default function TrackOrderPage() {
         <div className="mb-8">
           <h2 className="text-lg font-semibold text-foreground mb-4">Recent Orders</h2>
           <div className="flex gap-3 overflow-x-auto pb-2">
-            {sampleOrders.map(order => (
+            {orders.map(order => (
               <button
                 key={order.id}
                 onClick={() => setSelectedOrder(order)}

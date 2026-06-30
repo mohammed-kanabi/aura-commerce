@@ -1,14 +1,20 @@
 import { motion } from 'framer-motion';
-import { Users, Mail, Phone, MapPin, Search, ArrowUpRight } from 'lucide-react';
+import { Users, Phone, MapPin, Search, Package } from 'lucide-react';
 import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { formatPrice } from '@/store/currency';
 
-const customers = [
-  { id: 1, name: 'Sarah Johnson', phone: '+1 555-0123', email: 'sarah@email.com', city: 'Portland', orders: 12, spent: '$342.50', lastOrder: '2 days ago' },
-  { id: 2, name: 'Mike Chen', phone: '+1 555-0456', email: 'mike@email.com', city: 'Austin', orders: 8, spent: '$198.20', lastOrder: '1 week ago' },
-  { id: 3, name: 'Emily Davis', phone: '+1 555-0789', email: 'emily@email.com', city: 'Seattle', orders: 15, spent: '$456.80', lastOrder: '3 days ago' },
-  { id: 4, name: 'James Wilson', phone: '+1 555-0321', email: 'james@email.com', city: 'Denver', orders: 5, spent: '$89.90', lastOrder: '2 weeks ago' },
-  { id: 5, name: 'Lisa Brown', phone: '+1 555-0654', email: 'lisa@email.com', city: 'Phoenix', orders: 20, spent: '$612.30', lastOrder: 'Yesterday' },
-];
+interface CustomerProfile {
+  id: string;
+  user_id: string;
+  full_name: string | null;
+  phone: string | null;
+  city: string | null;
+  address: string | null;
+  avatar_url: string | null;
+  created_at: string;
+}
 
 const gradients = [
   'from-emerald-500 to-teal-600',
@@ -29,9 +35,63 @@ const item = {
 
 export default function AdminCustomers() {
   const [search, setSearch] = useState('');
-  const filtered = customers.filter(c =>
-    c.name.toLowerCase().includes(search.toLowerCase()) || c.email.toLowerCase().includes(search.toLowerCase())
-  );
+
+  const { data: customers = [], isLoading } = useQuery({
+    queryKey: ['admin-customers'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('*')
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      return (data || []) as CustomerProfile[];
+    },
+  });
+
+  // Fetch orders for stats
+  const { data: orders = [] } = useQuery({
+    queryKey: ['admin-orders-for-customers'],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('orders').select('user_id, total');
+      if (error) throw error;
+      return data || [];
+    },
+  });
+
+  // Compute per-customer order stats
+  const customerStats = (userId: string) => {
+    const userOrders = orders.filter(o => o.user_id === userId);
+    return {
+      orderCount: userOrders.length,
+      totalSpent: userOrders.reduce((s, o) => s + Number(o.total), 0),
+    };
+  };
+
+  const totalRevenue = orders.reduce((s, o) => s + Number(o.total), 0);
+
+  const filtered = customers.filter(c => {
+    const name = (c.full_name || '').toLowerCase();
+    const phone = (c.phone || '').toLowerCase();
+    const city = (c.city || '').toLowerCase();
+    return name.includes(search.toLowerCase()) || phone.includes(search.toLowerCase()) || city.includes(search.toLowerCase());
+  });
+
+  const timeAgo = (dateStr: string) => {
+    const diff = Date.now() - new Date(dateStr).getTime();
+    const days = Math.floor(diff / 86400000);
+    if (days === 0) return 'Today';
+    if (days === 1) return 'Yesterday';
+    if (days < 30) return `${days} days ago`;
+    return `${Math.floor(days / 30)} months ago`;
+  };
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center py-20">
+        <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
 
   return (
     <motion.div variants={container} initial="hidden" animate="show" className="space-y-6">
@@ -55,63 +115,76 @@ export default function AdminCustomers() {
           <p className="text-xs text-muted-foreground mt-0.5">Total Customers</p>
         </div>
         <div className="bg-card rounded-2xl border border-border/60 p-5 text-center">
-          <p className="text-2xl font-extrabold text-foreground">{customers.reduce((s, c) => s + c.orders, 0)}</p>
+          <p className="text-2xl font-extrabold text-foreground">{orders.length}</p>
           <p className="text-xs text-muted-foreground mt-0.5">Total Orders</p>
         </div>
         <div className="bg-card rounded-2xl border border-border/60 p-5 text-center">
-          <p className="text-2xl font-extrabold text-foreground">$1,699</p>
+          <p className="text-2xl font-extrabold text-foreground">{formatPrice(totalRevenue)}</p>
           <p className="text-xs text-muted-foreground mt-0.5">Total Revenue</p>
         </div>
       </motion.div>
 
       {/* Table */}
       <motion.div variants={item} className="bg-card rounded-2xl border border-border/60 overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead>
-              <tr className="border-b border-border/60 bg-secondary/30">
-                <th className="text-left py-3 px-6 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Customer</th>
-                <th className="text-left py-3 px-6 text-[11px] font-bold uppercase tracking-wider text-muted-foreground hidden md:table-cell">Phone</th>
-                <th className="text-left py-3 px-6 text-[11px] font-bold uppercase tracking-wider text-muted-foreground hidden md:table-cell">City</th>
-                <th className="text-left py-3 px-6 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Orders</th>
-                <th className="text-left py-3 px-6 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Spent</th>
-                <th className="text-left py-3 px-6 text-[11px] font-bold uppercase tracking-wider text-muted-foreground hidden lg:table-cell">Last Order</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.map((c, i) => (
-                <motion.tr
-                  key={c.id}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: i * 0.05 }}
-                  className="border-b border-border/40 last:border-0 hover:bg-secondary/20 transition-colors"
-                >
-                  <td className="py-3.5 px-6">
-                    <div className="flex items-center gap-3">
-                      <div className={`w-9 h-9 rounded-xl bg-gradient-to-br ${gradients[i % gradients.length]} flex items-center justify-center text-white text-sm font-bold shadow-sm`}>
-                        {c.name.charAt(0)}
-                      </div>
-                      <div>
-                        <p className="text-sm font-semibold text-foreground">{c.name}</p>
-                        <p className="text-[11px] text-muted-foreground">{c.email}</p>
-                      </div>
-                    </div>
-                  </td>
-                  <td className="py-3.5 px-6 text-sm text-muted-foreground hidden md:table-cell">{c.phone}</td>
-                  <td className="py-3.5 px-6 hidden md:table-cell">
-                    <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-                      <MapPin className="w-3 h-3" /> {c.city}
-                    </span>
-                  </td>
-                  <td className="py-3.5 px-6 text-sm font-bold text-foreground">{c.orders}</td>
-                  <td className="py-3.5 px-6 text-sm font-bold text-foreground">{c.spent}</td>
-                  <td className="py-3.5 px-6 text-xs text-muted-foreground hidden lg:table-cell">{c.lastOrder}</td>
-                </motion.tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        {filtered.length > 0 ? (
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead>
+                <tr className="border-b border-border/60 bg-secondary/30">
+                  <th className="text-left py-3 px-6 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Customer</th>
+                  <th className="text-left py-3 px-6 text-[11px] font-bold uppercase tracking-wider text-muted-foreground hidden md:table-cell">Phone</th>
+                  <th className="text-left py-3 px-6 text-[11px] font-bold uppercase tracking-wider text-muted-foreground hidden md:table-cell">City</th>
+                  <th className="text-left py-3 px-6 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Orders</th>
+                  <th className="text-left py-3 px-6 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Spent</th>
+                  <th className="text-left py-3 px-6 text-[11px] font-bold uppercase tracking-wider text-muted-foreground hidden lg:table-cell">Joined</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map((c, i) => {
+                  const stats = customerStats(c.user_id);
+                  return (
+                    <motion.tr
+                      key={c.id}
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      transition={{ delay: i * 0.03 }}
+                      className="border-b border-border/40 last:border-0 hover:bg-secondary/20 transition-colors"
+                    >
+                      <td className="py-3.5 px-6">
+                        <div className="flex items-center gap-3">
+                          {c.avatar_url ? (
+                            <img src={c.avatar_url} alt="" className="w-9 h-9 rounded-xl object-cover" />
+                          ) : (
+                            <div className={`w-9 h-9 rounded-xl bg-gradient-to-br ${gradients[i % gradients.length]} flex items-center justify-center text-white text-sm font-bold shadow-sm`}>
+                              {(c.full_name || '?').charAt(0)}
+                            </div>
+                          )}
+                          <div>
+                            <p className="text-sm font-semibold text-foreground">{c.full_name || 'No name'}</p>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="py-3.5 px-6 text-sm text-muted-foreground hidden md:table-cell">{c.phone || '—'}</td>
+                      <td className="py-3.5 px-6 hidden md:table-cell">
+                        <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+                          <MapPin className="w-3 h-3" /> {c.city || '—'}
+                        </span>
+                      </td>
+                      <td className="py-3.5 px-6 text-sm font-bold text-foreground">{stats.orderCount}</td>
+                      <td className="py-3.5 px-6 text-sm font-bold text-foreground">{formatPrice(stats.totalSpent)}</td>
+                      <td className="py-3.5 px-6 text-xs text-muted-foreground hidden lg:table-cell">{timeAgo(c.created_at)}</td>
+                    </motion.tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div className="py-12 text-center">
+            <Users className="w-8 h-8 text-muted-foreground/30 mx-auto mb-2" />
+            <p className="text-xs text-muted-foreground">No customers yet</p>
+          </div>
+        )}
       </motion.div>
     </motion.div>
   );

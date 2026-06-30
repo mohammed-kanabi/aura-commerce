@@ -4,8 +4,10 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/hooks/useAuth";
-import { MainLayout } from "@/layouts/MainLayout";
-import { AdminLayout } from "@/layouts/AdminLayout";
+import { MobileLayout } from "@/layouts/MobileLayout";
+import { LanguagePicker } from "@/components/LanguagePicker";
+import { lazy, Suspense, useEffect } from "react";
+import { useThemeStore, applyTheme } from "@/store/theme";
 import HomePage from "@/pages/HomePage";
 import ProductsPage from "@/pages/ProductsPage";
 import ProductDetailPage from "@/pages/ProductDetailPage";
@@ -17,23 +19,28 @@ import LoginPage from "@/pages/LoginPage";
 import ProfilePage from "@/pages/ProfilePage";
 import FeedbackPage from "@/pages/FeedbackPage";
 import SupportPage from "@/pages/SupportPage";
-import AdminDashboard from "@/pages/admin/AdminDashboard";
-import AdminProducts from "@/pages/admin/AdminProducts";
-import AdminOrders from "@/pages/admin/AdminOrders";
-import AdminCustomers from "@/pages/admin/AdminCustomers";
-import AdminCategories from "@/pages/admin/AdminCategories";
-import AdminAnalytics from "@/pages/admin/AdminAnalytics";
-import AdminCustomRequests from "@/pages/admin/AdminCustomRequests";
-import AdminSettings from "@/pages/admin/AdminSettings";
-import AdminFeedback from "@/pages/admin/AdminFeedback";
-import AdminTickets from "@/pages/admin/AdminTickets";
-import AdminCustomize from "@/pages/admin/AdminCustomize";
-import AdminWallet from "@/pages/admin/AdminWallet";
 import NotFound from "./pages/NotFound";
-import { useThemeStore, applyTheme } from "@/store/theme";
-import { useEffect } from "react";
+
+// Lazy load admin pages (only loaded when visiting /admin)
+const AdminLayout = lazy(() => import("@/layouts/AdminLayout").then(m => ({ default: m.AdminLayout })));
+const AdminDashboard = lazy(() => import("@/pages/admin/AdminDashboard"));
+const AdminProducts = lazy(() => import("@/pages/admin/AdminProducts"));
+const AdminOrders = lazy(() => import("@/pages/admin/AdminOrders"));
+const AdminCustomers = lazy(() => import("@/pages/admin/AdminCustomers"));
+const AdminCategories = lazy(() => import("@/pages/admin/AdminCategories"));
+const AdminAnalytics = lazy(() => import("@/pages/admin/AdminAnalytics"));
+const AdminCustomRequests = lazy(() => import("@/pages/admin/AdminCustomRequests"));
+const AdminSettings = lazy(() => import("@/pages/admin/AdminSettings"));
+const AdminFeedback = lazy(() => import("@/pages/admin/AdminFeedback"));
+const AdminTickets = lazy(() => import("@/pages/admin/AdminTickets"));
+const AdminCustomize = lazy(() => import("@/pages/admin/AdminCustomize"));
+const AdminWallet = lazy(() => import("@/pages/admin/AdminWallet"));
+const AdminDiscounts = lazy(() => import("@/pages/admin/AdminDiscounts"));
+const AdminReminders = lazy(() => import("@/pages/admin/AdminReminders"));
 
 const queryClient = new QueryClient();
+
+import { useNightlyReminder } from "@/hooks/useReminder";
 
 function ThemeApplier() {
   const theme = useThemeStore(s => s.theme);
@@ -41,17 +48,24 @@ function ThemeApplier() {
   return null;
 }
 
+function NightlyReminder() {
+  useNightlyReminder();
+  return null;
+}
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <AuthProvider>
+      <NightlyReminder />
       <TooltipProvider>
         <ThemeApplier />
+        <LanguagePicker />
         <Toaster />
         <Sonner />
         <BrowserRouter>
           <Routes>
             {/* Storefront */}
-            <Route element={<MainLayout />}>
+            <Route element={<MobileLayout />}>
               <Route path="/" element={<HomePage />} />
               <Route path="/products" element={<ProductsPage />} />
               <Route path="/products/:id" element={<ProductDetailPage />} />
@@ -64,11 +78,11 @@ const App = () => (
               <Route path="/support" element={<SupportPage />} />
             </Route>
 
-            {/* Auth */}
+            {/* Auth - inside mobile frame but no navbar/bottom nav */}
             <Route path="/login" element={<LoginPage />} />
 
-            {/* Admin */}
-            <Route path="/admin" element={<AdminLayout />}>
+            {/* Admin (lazy loaded) */}
+            <Route path="/admin" element={<Suspense fallback={<div className="flex items-center justify-center h-screen"><div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" /></div>}><AdminLayout /></Suspense>}>
               <Route index element={<AdminDashboard />} />
               <Route path="products" element={<AdminProducts />} />
               <Route path="orders" element={<AdminOrders />} />
@@ -81,6 +95,8 @@ const App = () => (
               <Route path="settings" element={<AdminSettings />} />
               <Route path="customize" element={<AdminCustomize />} />
               <Route path="wallet" element={<AdminWallet />} />
+              <Route path="discounts" element={<AdminDiscounts />} />
+              <Route path="reminders" element={<AdminReminders />} />
             </Route>
 
             <Route path="*" element={<NotFound />} />

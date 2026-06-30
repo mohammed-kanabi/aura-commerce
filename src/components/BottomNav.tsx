@@ -1,45 +1,55 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Home, Grid3X3, ShoppingCart, Pencil, MapPin } from 'lucide-react';
+import { Home, Store, Search, Heart, User } from 'lucide-react';
 import { useCartStore } from '@/store';
 import { useTranslation } from 'react-i18next';
+import { useAuth } from '@/hooks/useAuth';
 
 export function BottomNav() {
   const location = useLocation();
   const itemCount = useCartStore(s => s.itemCount());
+  const { user } = useAuth();
   const { t } = useTranslation();
 
   const tabs = [
     { to: '/', icon: Home, label: t('nav.home') },
-    { to: '/products', icon: Grid3X3, label: t('nav.shop') },
-    { to: '/cart', icon: ShoppingCart, label: t('nav.cart') },
-    { to: '/custom-order', icon: Pencil, label: t('nav.specialOrder') },
-    { to: '/track-order', icon: MapPin, label: t('nav.track') },
+    { to: '/products', icon: Store, label: t('nav.shop') },
+    { to: '/products?search=true', icon: Search, label: t('nav.search') },
+    { to: '/custom-order', icon: Heart, label: t('nav.specialOrder') },
+    { to: user ? '/profile' : '/login', icon: User, label: user ? t('nav.account') : t('nav.signIn') },
   ];
 
+  const isActive = (path: string) => {
+    if (path === '/') return location.pathname === '/';
+    return location.pathname.startsWith(path.split('?')[0]);
+  };
+
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 md:hidden glass border-t border-border">
-      <div className="flex items-center justify-around h-16 px-2">
-        {tabs.map(tab => {
-          const active = location.pathname === tab.to;
-          return (
-            <Link
-              key={tab.to}
-              to={tab.to}
-              className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl transition-colors relative ${
-                active ? 'text-primary' : 'text-muted-foreground'
-              }`}
-            >
-              <tab.icon className="w-5 h-5" />
-              <span className="text-[10px] font-medium">{tab.label}</span>
-              {tab.to === '/cart' && itemCount > 0 && (
-                <span className="absolute -top-1 right-0 w-4 h-4 rounded-full gradient-primary text-primary-foreground text-[9px] flex items-center justify-center font-bold">
-                  {itemCount}
+    <div className="px-4 pb-2 pt-1">
+      <nav className="bg-card rounded-[22px] shadow-[0_-2px_20px_rgba(0,0,0,0.06)] border border-border/30 px-2 py-2">
+        <div className="flex items-center justify-around">
+          {tabs.map(tab => {
+            const active = isActive(tab.to);
+            return (
+              <Link
+                key={tab.to}
+                to={tab.to}
+                className={`flex flex-col items-center justify-center gap-1 py-1.5 px-3 rounded-2xl transition-all duration-200 relative ${
+                  active ? 'text-primary' : 'text-muted-foreground active:scale-90'
+                }`}
+              >
+                <tab.icon className={`w-[22px] h-[22px] ${active ? 'stroke-[2.5px]' : 'stroke-[1.5px]'}`} />
+                <span className={`text-[10px] leading-none ${active ? 'font-bold' : 'font-medium'}`}>
+                  {tab.label}
                 </span>
-              )}
-            </Link>
-          );
-        })}
-      </div>
-    </nav>
+                {/* Active indicator bar */}
+                {active && (
+                  <span className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 w-5 h-[3px] rounded-full bg-primary" />
+                )}
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
+    </div>
   );
 }
