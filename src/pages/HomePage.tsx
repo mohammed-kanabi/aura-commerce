@@ -136,32 +136,31 @@ export default function HomePage() {
       </section>
 
       {/* ── Categories ── */}
-      <section className="py-8">
-        <div className="px-5 flex items-end justify-between mb-5">
-          <div>
-            <p className="text-primary text-[11px] font-bold uppercase tracking-wider mb-0.5">
-              {t('home.browse')}
-            </p>
-            <h2 className="text-xl font-bold text-foreground">{t('home.shopByCategory')}</h2>
-          </div>
-          <Link to="/products" className="text-primary text-xs font-semibold flex items-center gap-0.5 hover:gap-1 transition-all">
+      <section className="py-6">
+        <div className="px-5 flex items-end justify-between mb-4">
+          <h2 className="text-lg font-bold text-foreground">{t('home.shopByCategory')}</h2>
+          <Link to="/products" className="text-primary text-xs font-semibold flex items-center gap-0.5">
             {t('home.viewAll')} <ChevronRight className="w-3.5 h-3.5" />
           </Link>
         </div>
 
-        {/* Horizontal scroll */}
+        {/* Horizontal scroll - card style */}
         <div className="overflow-x-auto scrollbar-hide">
-          <div className="flex gap-4 px-5 pb-2">
-            {categories.map(cat => (
+          <div className="flex gap-3 px-5 pb-1">
+            {categories.map((cat, i) => (
               <Link
                 key={cat.id}
                 to={`/products?category=${cat.name}`}
-                className="group flex flex-col items-center gap-2.5 min-w-[76px] active:scale-[0.92] transition-all duration-200"
+                className="group flex-shrink-0 active:scale-[0.94] transition-all duration-200"
               >
-                <div className={`w-[62px] h-[62px] rounded-[18px] bg-gradient-to-br ${categoryColors[cat.name] || 'from-primary/8 to-primary/3'} flex items-center justify-center text-[28px] shadow-[0_2px_12px_rgba(0,0,0,0.04)] group-hover:shadow-[0_4px_20px_rgba(0,0,0,0.08)] group-hover:-translate-y-1 transition-all duration-300 ring-1 ring-black/[0.03] dark:ring-white/[0.06]`}>
-                  {cat.icon}
+                <div className="w-[80px] flex flex-col items-center gap-2">
+                  <div className="w-[64px] h-[64px] rounded-2xl bg-card border border-border/40 flex items-center justify-center text-[28px] shadow-sm group-hover:shadow-md group-hover:-translate-y-0.5 group-hover:border-primary/30 transition-all duration-300">
+                    {cat.icon}
+                  </div>
+                  <span className="text-[10px] font-semibold text-muted-foreground text-center leading-tight group-hover:text-primary transition-colors line-clamp-1 w-full">
+                    {cat.name}
+                  </span>
                 </div>
-                <span className="text-[11px] font-semibold text-muted-foreground text-center leading-tight whitespace-nowrap group-hover:text-foreground transition-colors">{cat.name}</span>
               </Link>
             ))}
           </div>
