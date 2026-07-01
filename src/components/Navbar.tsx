@@ -1,15 +1,17 @@
 import { Link } from 'react-router-dom';
-import { ShoppingCart, Search, Moon, Sun } from 'lucide-react';
+import { ShoppingCart, Search, Moon, Sun, Download } from 'lucide-react';
 import { useCartStore } from '@/store';
 import { useState } from 'react';
 import logoImg from '@/assets/logo.png';
 import { useSiteSettings } from '@/store/siteSettings';
 import { NotificationPanel } from '@/components/NotificationPanel';
+import { usePWA } from '@/hooks/usePWA';
 
 export function Navbar() {
   const itemCount = useCartStore(s => s.itemCount());
   const { settings: siteSettings } = useSiteSettings();
   const [isDark, setIsDark] = useState(() => document.documentElement.classList.contains('dark'));
+  const { canInstall, install } = usePWA();
 
   const toggleTheme = () => {
     const next = !isDark;
@@ -54,6 +56,17 @@ export function Navbar() {
 
         {/* Right: Action icons */}
         <div className="flex items-center gap-0.5 bg-secondary/50 rounded-full p-1 border border-border/30">
+          {/* Install PWA — only shows when installable, hides forever after install */}
+          {canInstall && (
+            <button
+              onClick={install}
+              className="w-9 h-9 rounded-full flex items-center justify-center bg-primary/15 hover:bg-primary/25 active:scale-90 transition-all"
+              aria-label="Install App"
+              title="Install App"
+            >
+              <Download className="w-[16px] h-[16px] text-primary" strokeWidth={2} />
+            </button>
+          )}
           {/* Dark mode */}
           <button
             onClick={toggleTheme}
