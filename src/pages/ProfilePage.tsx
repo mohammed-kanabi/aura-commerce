@@ -198,6 +198,33 @@ export default function ProfilePage() {
           </Link>
         </div>
 
+        {/* Language Selector */}
+        <div className="mt-4">
+          <p className="text-xs font-semibold text-muted-foreground mb-2 px-1">{t('auth.phone') === 'Phone Number' ? 'Language' : t('nav.home') === 'ماڵەوە' ? 'زمان' : 'اللغة'}</p>
+          <div className="grid grid-cols-3 gap-2">
+            {[{ code: 'en', name: 'English' }, { code: 'ku', name: 'کوردی' }, { code: 'ar', name: 'العربية' }].map(lang => (
+              <button
+                key={lang.code}
+                onClick={() => {
+                  i18n.changeLanguage(lang.code);
+                  const dir = ['ar', 'ku'].includes(lang.code) ? 'rtl' : 'ltr';
+                  document.documentElement.dir = dir;
+                  document.documentElement.lang = lang.code;
+                  localStorage.setItem('i18nextLng', lang.code);
+                }}
+                className={`flex flex-col items-center gap-1.5 py-3 rounded-2xl border transition-all active:scale-95 ${
+                  i18n.language === lang.code
+                    ? 'bg-primary/10 border-primary/30 text-primary'
+                    : 'bg-card border-border/40 text-foreground'
+                }`}
+              >
+                <FlagIcon code={lang.code} className="w-8 h-8 rounded-full" />
+                <span className="text-[10px] font-semibold">{lang.name}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
         {/* Admin Panel - only for admins */}
         {isAdmin && (
           <Link

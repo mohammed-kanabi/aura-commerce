@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Timer } from 'lucide-react';
+import { Flame } from 'lucide-react';
 
 interface CountdownTimerProps {
   endsAt: string;
@@ -38,7 +38,7 @@ export function CountdownTimer({ endsAt, className = '' }: CountdownTimerProps) 
   return (
     <div className={`inline-flex items-center gap-1.5 p-1 rounded-2xl bg-foreground/20 backdrop-blur-sm ${className}`}>
       <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-orange-500 to-red-500 text-white text-[12px] font-bold shadow-inner">
-        <Timer className="w-3.5 h-3.5" />
+        <Flame className="w-3.5 h-3.5" />
         <span>{text}</span>
       </div>
     </div>
