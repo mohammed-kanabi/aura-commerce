@@ -53,8 +53,8 @@ export function FlashDeal() {
 
             {/* Timer */}
             {flashProduct.discountEndsAt && (
-              <div className="absolute top-3 end-3 px-3 py-1.5 rounded-xl bg-foreground/80 backdrop-blur-sm">
-                <CountdownTimer endsAt={flashProduct.discountEndsAt} className="text-background text-xs" />
+              <div className="absolute top-3 end-3">
+                <CountdownTimer endsAt={flashProduct.discountEndsAt} />
               </div>
             )}
 

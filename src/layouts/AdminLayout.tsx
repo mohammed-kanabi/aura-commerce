@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useSiteSettings } from '@/store/siteSettings';
 import { useTranslation } from 'react-i18next';
+import { useAdminBadges } from '@/hooks/useAdminBadges';
 
 const navSections = (t: any) => [
   {
@@ -44,9 +45,18 @@ export function AdminLayout() {
   const [collapsed, setCollapsed] = useState(false);
   const location = useLocation();
   const { settings: site } = useSiteSettings();
+  const { pendingOrders, openTickets, newFeedback } = useAdminBadges();
 
   const sections = navSections(t);
   const allItems = sections.flatMap(s => s.items);
+
+  // Map badges to routes
+  const badges: Record<string, number> = {
+    '/admin/orders': pendingOrders,
+    '/admin/tickets': openTickets,
+    '/admin/feedback': newFeedback,
+    '/admin/custom-requests': openTickets,
+  };
 
   const isActive = (item: { to: string; end?: boolean }) => {
     if (item.end) return location.pathname === item.to;
@@ -95,6 +105,7 @@ export function AdminLayout() {
               <div className="space-y-1">
                 {section.items.map(item => {
                   const active = isActive(item);
+                  const badge = badges[item.to] || 0;
                   return (
                     <Link
                       key={item.to}
@@ -106,11 +117,26 @@ export function AdminLayout() {
                           : 'text-muted-foreground hover:bg-secondary/80 hover:text-foreground'
                       } ${collapsed ? 'justify-center' : ''}`}
                     >
-                      <item.icon className={`w-[18px] h-[18px] shrink-0 transition-colors ${active ? 'text-primary-foreground' : 'text-muted-foreground group-hover:text-foreground'}`} />
+                      <div className="relative shrink-0">
+                        <item.icon className={`w-[18px] h-[18px] transition-colors ${active ? 'text-primary-foreground' : 'text-muted-foreground group-hover:text-foreground'}`} />
+                        {badge > 0 && collapsed && (
+                          <span className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-destructive text-destructive-foreground text-[8px] flex items-center justify-center font-bold">
+                            {badge > 99 ? '99+' : badge}
+                          </span>
+                        )}
+                      </div>
                       {!collapsed && (
-                        <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+                        <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex-1">
                           {item.label}
                         </motion.span>
+                      )}
+                      {/* Badge count on the right when expanded */}
+                      {!collapsed && badge > 0 && (
+                        <span className={`min-w-[20px] h-5 px-1 rounded-full text-[10px] flex items-center justify-center font-bold ${
+                          active ? 'bg-primary-foreground/20 text-primary-foreground' : 'bg-destructive text-destructive-foreground'
+                        }`}>
+                          {badge > 99 ? '99+' : badge}
+                        </span>
                       )}
                     </Link>
                   );
@@ -155,7 +181,11 @@ export function AdminLayout() {
             <div className="flex items-center gap-2">
               <button className="relative p-2.5 rounded-xl hover:bg-secondary/80 transition-colors">
                 <Bell className="w-[18px] h-[18px] text-muted-foreground" />
-                <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-destructive" />
+                {(pendingOrders + openTickets + newFeedback) > 0 && (
+                  <span className="absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded-full bg-destructive text-destructive-foreground text-[9px] flex items-center justify-center font-bold">
+                    {pendingOrders + openTickets + newFeedback}
+                  </span>
+                )}
               </button>
               <div className="w-9 h-9 rounded-xl gradient-primary flex items-center justify-center text-primary-foreground text-sm font-bold shadow-sm">
                 A
@@ -167,11 +197,12 @@ export function AdminLayout() {
           <div className="md:hidden flex gap-1 px-4 pb-3 overflow-x-auto scrollbar-none">
             {allItems.map(item => {
               const active = isActive(item);
+              const badge = badges[item.to] || 0;
               return (
                 <Link
                   key={item.to}
                   to={item.to}
-                  className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition-all ${
+                  className={`relative flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition-all ${
                     active
                       ? 'bg-primary text-primary-foreground shadow-sm'
                       : 'bg-secondary/60 text-muted-foreground hover:bg-secondary'
@@ -179,6 +210,11 @@ export function AdminLayout() {
                 >
                   <item.icon className="w-3.5 h-3.5" />
                   {item.label}
+                  {badge > 0 && (
+                    <span className="ml-0.5 min-w-[16px] h-4 px-1 rounded-full bg-destructive text-destructive-foreground text-[9px] flex items-center justify-center font-bold">
+                      {badge > 99 ? '99+' : badge}
+                    </span>
+                  )}
                 </Link>
               );
             })}
