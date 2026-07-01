@@ -18,7 +18,7 @@ interface Profile {
 }
 
 export default function ProfilePage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user, signOut, loading: authLoading, isAdmin } = useAuth();
   const navigate = useNavigate();
   const [profile, setProfile] = useState<Profile>({ full_name: '', phone: '', avatar_url: '', address: '', city: '' });
