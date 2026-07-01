@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AvatarCropper } from '@/components/AvatarCropper';
+import { FlagIcon } from '@/components/FlagIcon';
 
 interface Profile {
   full_name: string;

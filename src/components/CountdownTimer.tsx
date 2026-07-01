@@ -36,9 +36,11 @@ export function CountdownTimer({ endsAt, className = '' }: CountdownTimerProps) 
     : `${timeLeft.hours}h ${timeLeft.minutes}m`;
 
   return (
-    <div className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-gradient-to-r from-orange-500 to-red-500 text-white text-[11px] font-bold shadow-lg shadow-orange-500/30 ${className}`}>
-      <Timer className="w-3 h-3" />
-      <span>{text}</span>
+    <div className={`inline-flex items-center gap-1.5 p-1 rounded-2xl bg-foreground/20 backdrop-blur-sm ${className}`}>
+      <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-orange-500 to-red-500 text-white text-[12px] font-bold shadow-inner">
+        <Timer className="w-3.5 h-3.5" />
+        <span>{text}</span>
+      </div>
     </div>
   );
 }
